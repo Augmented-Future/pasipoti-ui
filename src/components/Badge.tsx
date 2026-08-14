@@ -1,25 +1,33 @@
-import * as React from 'react';
+import React from 'react';
 
-export type BadgeVariant = 'default' | 'brand' | 'success' | 'warning' | 'danger' | 'neutral';
+type BadgeTone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info' | 'accent';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: BadgeVariant;
+  tone?: BadgeTone;
+  className?: string;
+  children?: React.ReactNode;
 }
 
-const BADGE_CLASSES: Record<BadgeVariant, string> = {
-  default: 'bg-surface-selected-subtle text-fg-brand border-stroke-brand',
-  brand:   'bg-surface-brand-subtle text-fg-brand border-stroke-brand',
-  success: 'bg-surface-success-subtle text-fg-success border-stroke',
-  warning: 'bg-surface-warning-subtle text-fg-warning border-stroke',
-  danger:  'bg-surface-danger-subtle text-fg-danger border-stroke-danger',
+const baseClasses = 'inline-flex items-center gap-1 rounded-pill border px-2 py-0.5 text-2xs font-medium';
+
+const toneClasses: Record<BadgeTone, string> = {
   neutral: 'bg-surface-neutral text-fg-subtle border-stroke',
+  brand: 'bg-surface-selected-subtle text-fg-brand border-stroke-brand',
+  success: 'bg-surface-success-subtle text-fg-success border-transparent',
+  warning: 'bg-surface-warning-subtle text-fg-warning border-transparent',
+  danger: 'bg-surface-danger-subtle text-fg-danger border-transparent',
+  info: 'bg-surface-info-subtle text-fg-info border-transparent',
+  accent: 'bg-surface-accent text-fg-on-accent border-transparent',
 };
 
-export const Badge: React.FC<BadgeProps> = ({ variant = 'default', className = '', children, ...props }) => (
-  <span
-    className={`inline-flex items-center rounded-pill px-2.5 py-1 text-xs font-medium border ${BADGE_CLASSES[variant]} ${className}`}
-    {...props}
-  >
-    {children}
-  </span>
-);
+export const Badge: React.FC<BadgeProps> = ({ tone = 'neutral', className = '', children, ...props }) => {
+  const classes = [baseClasses, toneClasses[tone], className].filter(Boolean).join(' ');
+
+  return (
+    <span className={classes} {...props}>
+      {children}
+    </span>
+  );
+};
+
+Badge.displayName = 'Badge';
