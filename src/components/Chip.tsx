@@ -103,7 +103,7 @@ export const Chip = React.forwardRef<HTMLSpanElement, ChipProps>(
             disabled={disabled}
             aria-pressed={selected === undefined ? undefined : selected}
             // The ::after stretches the tap area over the whole chip and to 44px tall on touch.
-            className={`inline-flex min-w-0 items-center gap-[inherit] rounded-pill after:absolute after:inset-0 pointer-coarse:after:-inset-y-1 after:content-[''] ${focusRing}`}
+            className={`inline-flex min-w-0 items-center gap-[inherit] rounded-pill after:absolute after:inset-0 ${size === 'md' ? 'after:-inset-y-1.5' : 'pointer-coarse:after:-inset-y-1'} after:content-[''] ${focusRing}`}
           >
             {content}
           </button>

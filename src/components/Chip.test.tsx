@@ -40,6 +40,10 @@ describe('Chip craft pass', () => {
     expect(chip.className).toContain('max-w-full');
     expect(chip.className).toContain('min-w-0');
   });
+  it('a clickable md chip has a 44px tap area (32px chip + 6px each side) even with a mouse', () => {
+    render(<Chip onClick={() => {}}>Present</Chip>);
+    expect(screen.getByRole('button', { name: 'Present' }).className).toContain('after:-inset-y-1.5');
+  });
   it('the remove button has a 44px tap area on touch and a wash that works on every tone', () => {
     render(<Chip selected onRemove={() => {}}>Ada</Chip>);
     const b = screen.getByRole('button', { name: 'Remove Ada' });
