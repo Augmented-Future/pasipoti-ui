@@ -50,7 +50,7 @@ describe('Checkbox craft pass', () => {
     render(<Checkbox label="Agree" />);
     const path = screen.getByRole('checkbox').parentElement!.querySelector('path[pathLength]')!;
     expect(path.getAttribute('class')).toContain('[stroke-dashoffset:1]');
-    expect(path.getAttribute('class')).toContain('peer-checked:[stroke-dashoffset:0]');
+    expect(path.closest('svg')!.getAttribute('class')).toContain('peer-checked:[&_path]:[stroke-dashoffset:0]');
     expect(path.getAttribute('class')).toContain('duration-150');
     expect(path.getAttribute('class')).toContain('motion-reduce:transition-none');
   });

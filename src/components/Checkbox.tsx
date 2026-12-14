@@ -57,7 +57,7 @@ function luminanceOf(value: string): number | null {
  * `pathLength=1` makes the dash maths independent of the path's real length.
  */
 const tick =
-  'transition-[stroke-dashoffset] duration-150 ease-out motion-reduce:transition-none [stroke-dasharray:1] [stroke-dashoffset:1] peer-checked:[stroke-dashoffset:0] peer-checked:delay-75 motion-reduce:peer-checked:delay-0';
+  'transition-[stroke-dashoffset] duration-150 ease-out motion-reduce:transition-none [stroke-dasharray:1] [stroke-dashoffset:1]';
 
 export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
   ({ label, description, error, indeterminate = false, bare = false, className = '', id, disabled, color, style, ...props }, ref) => {
@@ -121,7 +121,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
               fill="none"
               aria-hidden="true"
               focusable="false"
-              className={`pointer-events-none absolute inset-0 h-full w-full ${tickTone} peer-indeterminate:opacity-0 peer-disabled:text-fg-disabled`}
+              className={`pointer-events-none absolute inset-0 h-full w-full ${tickTone} peer-checked:[&_path]:[stroke-dashoffset:0] peer-checked:[&_path]:delay-75 motion-reduce:peer-checked:[&_path]:delay-0 peer-indeterminate:opacity-0 peer-disabled:text-fg-disabled`}
               data-testid="checkbox-tick"
             >
               {outlined && (
