@@ -144,7 +144,7 @@ const menuItemClass = (active: boolean) =>
   `flex items-center gap-2 min-h-10 pointer-coarse:min-h-11 px-3 text-small ${transition} hover:bg-surface-neutral ${menuFocus} ${
     active ? 'text-fg-brand font-medium border-l-[3px] border-stroke-brand bg-surface-selected-subtle' : 'text-fg'
   }`;
-const iconBtnClass = `h-10 w-10 pointer-coarse:h-11 pointer-coarse:w-11 inline-flex shrink-0 items-center justify-center rounded-md text-fg hover:bg-surface-neutral ${transition} ${focusRing}`;
+const iconBtnClass = `h-11 w-11 md:h-10 md:w-10 pointer-coarse:h-11 pointer-coarse:w-11 inline-flex shrink-0 items-center justify-center rounded-md text-fg hover:bg-surface-neutral ${transition} ${focusRing}`;
 const SearchIcon = () => (
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
     <circle cx="9" cy="9" r="5.5" stroke="currentColor" strokeWidth="2" />
@@ -436,7 +436,7 @@ function MobileSheet({
             type="button"
             onClick={onClose}
             aria-label={closeLabel}
-            className={`h-10 w-10 pointer-coarse:h-11 pointer-coarse:w-11 inline-flex items-center justify-center rounded-md text-fg-subtle hover:bg-surface-neutral hover:text-fg ${transition} ${focusRing}`}
+            className={`h-11 w-11 md:h-10 md:w-10 pointer-coarse:h-11 pointer-coarse:w-11 inline-flex items-center justify-center rounded-md text-fg-subtle hover:bg-surface-neutral hover:text-fg ${transition} ${focusRing}`}
           >
             <CloseIcon />
           </button>

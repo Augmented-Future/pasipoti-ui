@@ -72,4 +72,9 @@ describe('Switch craft pass', () => {
     expect(screen.getByText(long, { selector: 'label' }).className).toContain('break-words');
     expect(screen.getByRole('switch').parentElement!.className).toContain('min-w-0');
   });
+  it("the whole row is a 44px target: the label carries the padding, not just 20px of text", () => {
+    render(<Switch label="X" />);
+    expect(screen.getByRole("switch").parentElement!.className).toContain("min-h-11");
+    expect(screen.getByText("X", { selector: "label" }).className).toMatch(/pt-3 .*pb-3/);
+  });
 });

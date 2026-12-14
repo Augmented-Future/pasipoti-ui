@@ -71,7 +71,7 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
       : 'translate-x-0.5';
 
     return (
-      <div className={`flex min-w-0 items-start gap-3 min-h-10 pointer-coarse:min-h-12 py-2.5 ${className}`.trim()}>
+      <div className={`flex min-w-0 items-start gap-3 min-h-11 pointer-coarse:min-h-12 ${className}`.trim()}>
         <button
           ref={ref}
           id={switchId}
@@ -84,7 +84,7 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
           disabled={disabled}
           onClick={toggle}
           className={[
-            'group relative inline-flex h-5 w-9 pointer-coarse:h-7 pointer-coarse:w-12 shrink-0 items-center rounded-pill border',
+            'group relative my-3 pointer-coarse:my-2.5 inline-flex h-5 w-9 pointer-coarse:h-7 pointer-coarse:w-12 shrink-0 items-center rounded-pill border',
             'transition-colors duration-150 ease-out motion-reduce:transition-none disabled:cursor-not-allowed',
             // Hit area: 44px tall on touch without taking layout space.
             "pointer-coarse:after:absolute pointer-coarse:after:-inset-y-2 pointer-coarse:after:inset-x-0 pointer-coarse:after:content-['']",
@@ -115,13 +115,13 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
               <label
                 id={labelId}
                 htmlFor={switchId}
-                className={`break-words text-sm font-medium leading-5 pointer-coarse:leading-7 ${disabled ? 'text-fg-disabled cursor-not-allowed' : 'text-fg cursor-pointer'}`}
+                className={`break-words pt-3 pointer-coarse:pt-2.5 ${description ? '' : 'pb-3 pointer-coarse:pb-2.5'} text-sm font-medium leading-5 pointer-coarse:leading-7 ${disabled ? 'text-fg-disabled cursor-not-allowed' : 'text-fg cursor-pointer'}`}
               >
                 {label}
               </label>
             )}
             {description && (
-              <span id={descId} className={`break-words text-sm leading-5 ${disabled ? 'text-fg-disabled' : 'text-fg-subtle'}`}>
+              <span id={descId} className={`break-words pb-3 pointer-coarse:pb-2.5 text-sm leading-5 ${disabled ? 'text-fg-disabled' : 'text-fg-subtle'}`}>
                 {description}
               </span>
             )}
