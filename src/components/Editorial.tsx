@@ -22,8 +22,8 @@ import React from 'react';
  *    dimension swatch, the section marker and the hero's single graphic. Nothing else
  *    decorates anything.
  *
- * Headlines set in Archivo (`editorial` in EDITORIAL_CSS.md); body copy stays Poppins,
- * which is the body face in every other Pasipoti app.
+ * Headlines set in Archivo (`editorial` in EDITORIAL_CSS.md); body copy is Archivo too (one family),
+ * as in every other Pasipoti app.
  */
 
 /* ────────────────────────────────────────────────────────────────────────────

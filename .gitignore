@@ -1,2 +1,6 @@
 node_modules/
 dist/
+playground-dist/
+
+# built tarballs: consumers vendor their own copy
+/pasipoti-ui-*.tgz

@@ -1,0 +1,30 @@
+# Copy to .github/workflows/design-system.yml in a product repo.
+# Expects the eslint plugin, check-ds-coverage.mjs and check-design-tokens scripts vendored under tools/ and scripts/.
+name: design-system
+on:
+  pull_request:
+  push:
+    branches: [develop]
+
+jobs:
+  ds-checks:
+    runs-on: ubuntu-latest
+    env:
+      DS_MIN_COVERAGE: "80"   # raise every release, start at the app's current value
+      DS_MAX_RAW: "0"         # set to the current raw count, then ratchet down
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - name: Lint with eslint-plugin-pasipoti-ds
+        run: npx eslint src --max-warnings 0
+      - name: Design tokens
+        run: node scripts/check-design-tokens.mjs --strict-dir .
+      - name: DS coverage
+        run: node tools/check-ds-coverage.mjs . --min-coverage "$DS_MIN_COVERAGE" --max-raw "$DS_MAX_RAW" --max-foreign 0 --md ds-coverage.md
+      - name: Publish summary
+        if: always()
+        run: cat ds-coverage.md >> "$GITHUB_STEP_SUMMARY"

@@ -10,6 +10,11 @@ export type { BadgeProps } from './components/Badge';
 export { Input } from './components/Input';
 export type { InputProps } from './components/Input';
 
+export { SearchInput } from './components/SearchInput';
+export type { SearchInputProps } from './components/SearchInput';
+
+export { focusRing, fieldFocus, fieldFocusError } from './components/focusRing';
+
 export { Modal } from './components/Modal';
 export type { ModalProps, ModalSize } from './components/Modal';
 
@@ -46,3 +51,22 @@ export type { SkeletonProps, SkeletonRowProps, SkeletonListProps } from './compo
 
 export { TopNav, TopNavItem, topNavItemClass, topNavActiveBarClass } from './components/TopNav';
 export type { TopNavProps, TopNavItemProps } from './components/TopNav';
+
+export { AppHeader, isAppHeaderGroup, isAppHeaderLinkActive } from './components/AppHeader';
+export type {
+  AppHeaderProps,
+  AppHeaderEntry,
+  AppHeaderLink,
+  AppHeaderGroup,
+} from './components/AppHeader';
+
+// --- grouped barrels (each owned by one workstream) ---
+export * from './groups/forms';
+export * from './groups/overlays';
+export * from './groups/data';
+export * from './groups/menus';
+export * from './groups/inputs';
+export * from './groups/pickers';
+export * from './groups/signature';
+export * from './groups/backlog';
+export * from './icons';

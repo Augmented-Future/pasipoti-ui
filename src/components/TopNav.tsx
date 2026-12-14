@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { transition } from './motion';
 
 /**
  * The header every product was independently reinventing.
@@ -83,7 +84,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   const scrolled = scrolledProp ?? detectedScrolled;
 
   const headerClasses = [
-    'sticky top-0 z-40 bg-surface-raised transition-shadow duration-300',
+    'sticky top-0 z-40 bg-surface-raised border-b border-stroke transition-shadow duration-150 ease-out motion-reduce:transition-none',
     scrolled ? 'shadow-card' : '',
     className,
   ]
@@ -92,21 +93,21 @@ export const TopNav: React.FC<TopNavProps> = ({
 
   return (
     <header className={headerClasses} {...rest}>
-      <div className="max-w-[74rem] mx-auto px-6 sm:px-8 h-16 flex items-center gap-8">
+      <div className="max-w-[74rem] mx-auto px-4 sm:px-8 h-16 flex items-center gap-4 sm:gap-8">
         <span className="shrink-0">{logo}</span>
 
         {navItems && (
           // overflow-y-hidden: without it the horizontal scroll container also
           // renders a vertical scrollbar inside the fixed-height header.
           <nav
-            className="flex items-center gap-7 overflow-x-auto overflow-y-hidden h-full"
+            className="flex min-w-0 items-center gap-5 sm:gap-7 overflow-x-auto overflow-y-hidden h-full"
             aria-label={navAriaLabel}
           >
             {navItems}
           </nav>
         )}
 
-        {actions && <div className="ml-auto flex items-center gap-4">{actions}</div>}
+        {actions && <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-4">{actions}</div>}
       </div>
     </header>
   );
@@ -180,8 +181,8 @@ export function TopNavItem<C extends React.ElementType = 'a'>({
  * correctly without extra markup.
  */
 export const topNavItemClass = (active: boolean) =>
-  `relative flex items-center h-full whitespace-nowrap text-sm transition-colors ${
-    active ? 'text-fg font-medium' : 'text-fg-subtle hover:text-fg'
+  `relative flex items-center h-full shrink-0 whitespace-nowrap px-0.5 text-sm ${transition} focus-visible:outline-none! focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-stroke-focused ${
+    active ? 'text-fg-brand font-semibold' : 'text-fg-subtle font-medium hover:text-fg'
   }`;
 
 /** The active-item indicator bar. See `topNavItemClass`. */

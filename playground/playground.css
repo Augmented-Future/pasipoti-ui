@@ -1,0 +1,14 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap');
+@import "tailwindcss";
+@import "../../pasipoti-tokens.css";
+@import "../../pasipoti-theme.css";
+@source "../src";
+@source "./";
+
+html, body, #root { height: 100%; }
+body {
+  color: var(--pds-text);
+  background-color: var(--pds-surface);
+  font-family: var(--pds-font-brand);
+  -webkit-font-smoothing: antialiased;
+}

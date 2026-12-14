@@ -1,0 +1,311 @@
+/*
+ * Pasipoti Design System — Tailwind v4 @theme Block
+ * ===================================================
+ * Import this AFTER pasipoti-tokens.css in every app's CSS:
+ *
+ *   @import "tailwindcss";
+ *   @import "../../../../pasipoti-tokens.css";
+ *   @import "../../../../pasipoti-theme.css";
+ *
+ * This maps --pds-* semantic vars → Tailwind utility classes.
+ * In v4: --color-surface-raised → bg-surface-raised, text-surface-raised, etc.
+ *
+ * DO NOT put raw hex values here — every value must reference a --pds-* var
+ * or a --pal-* var from pasipoti-tokens.css.
+ *
+ * App-specific @theme overrides go in your own index.css AFTER this import.
+ */
+
+@theme {
+
+  /* ================================================================ */
+  /* FONTS                                                             */
+  /* Generates: font-brand, font-display, font-mono, font-sans        */
+  /* ================================================================ */
+  /* ONE family across every product: Archivo (see pasipoti-tokens.css). */
+  --font-sans:    'Archivo', 'Archivo Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-brand:   'Archivo', 'Archivo Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Archivo', 'Archivo Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono:    'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace;
+
+
+  /* ================================================================ */
+  /* TYPE SCALE (roles) → text-display, text-h1 … text-h4,            */
+  /* text-body, text-small, text-caption, text-button                  */
+  /* Values live in pasipoti-tokens.css (--pds-type-*).               */
+  /* ================================================================ */
+  --text-display:                 var(--pds-type-display-size);
+  --text-display--line-height:    var(--pds-type-display-leading);
+  --text-display--letter-spacing: var(--pds-type-heading-tracking);
+  --text-display--font-weight:    var(--pds-type-heading-weight);
+  --text-h1:                      var(--pds-type-h1-size);
+  --text-h1--line-height:         var(--pds-type-h1-leading);
+  --text-h1--letter-spacing:      var(--pds-type-heading-tracking);
+  --text-h1--font-weight:         var(--pds-type-heading-weight);
+  --text-h2:                      var(--pds-type-h2-size);
+  --text-h2--line-height:         var(--pds-type-h2-leading);
+  --text-h2--letter-spacing:      var(--pds-type-heading-tracking);
+  --text-h2--font-weight:         var(--pds-type-heading-weight);
+  --text-h3:                      var(--pds-type-h3-size);
+  --text-h3--line-height:         var(--pds-type-h3-leading);
+  --text-h3--letter-spacing:      var(--pds-type-heading-tracking);
+  --text-h3--font-weight:         var(--pds-type-heading-weight);
+  --text-h4:                      var(--pds-type-h4-size);
+  --text-h4--line-height:         var(--pds-type-h4-leading);
+  --text-h4--letter-spacing:      var(--pds-type-heading-tracking);
+  --text-h4--font-weight:         var(--pds-type-heading-weight);
+  --text-body:                    var(--pds-type-body-size);
+  --text-body--line-height:       var(--pds-type-body-leading);
+  --text-small:                   var(--pds-type-small-size);
+  --text-small--line-height:      var(--pds-type-small-leading);
+  --text-caption:                 var(--pds-type-caption-size);
+  --text-caption--line-height:    var(--pds-type-caption-leading);
+  --text-caption--font-weight:    var(--pds-type-caption-weight);
+  --text-button:                  var(--pds-type-button-size);
+  --text-button--font-weight:     var(--pds-type-button-weight);
+
+
+  /* ================================================================ */
+  /* SEMANTIC COLORS → Tailwind utility classes                        */
+  /* ================================================================ */
+
+  /*
+   * Foreground / Text
+   * Usage: text-fg, text-fg-subtle, text-fg-brand, text-fg-danger
+   */
+  --color-fg:            var(--pds-text);
+  --color-fg-subtle:     var(--pds-text-subtle);
+  --color-fg-subtlest:   var(--pds-text-subtlest);
+  --color-fg-disabled:   var(--pds-text-disabled);
+  --color-fg-inverse:    var(--pds-text-inverse);
+  --color-fg-brand:      var(--pds-text-brand);
+  --color-fg-danger:     var(--pds-text-danger);
+  --color-fg-success:    var(--pds-text-success);
+  --color-fg-warning:    var(--pds-text-warning);
+  --color-fg-info:       var(--pds-text-info);
+  --color-fg-on-accent:  var(--pds-text-on-accent);
+
+  /*
+   * Chart marks
+   * Usage: text-chart-series-1, bg-chart-status-overdue, stroke-chart-grid.
+   * A charting library that wants a colour string rather than a class reads
+   * the --pds-chart-* variable off the document instead; both resolve to the
+   * same step, and both follow the theme.
+   */
+  --color-chart-series-1:      var(--pds-chart-series-1);
+  --color-chart-series-2:      var(--pds-chart-series-2);
+  --color-chart-status-valid:   var(--pds-chart-status-valid);
+  --color-chart-status-due:     var(--pds-chart-status-due);
+  --color-chart-status-overdue: var(--pds-chart-status-overdue);
+  --color-chart-status-none:    var(--pds-chart-status-none);
+  --color-chart-grid:           var(--pds-chart-grid);
+
+  /*
+   * Surface / Background
+   * Usage: bg-surface, bg-surface-raised, bg-surface-brand, bg-surface-danger-subtle
+   */
+  --color-surface:                var(--pds-surface);
+  --color-surface-sunken:         var(--pds-surface-sunken);
+  --color-surface-raised:         var(--pds-surface-raised);
+  --color-surface-overlay:        var(--pds-surface-overlay);
+  --color-surface-brand:          var(--pds-surface-brand);
+  --color-surface-brand-subtle:   var(--pds-surface-brand-subtle);
+  --color-surface-selected:       var(--pds-surface-selected);
+  --color-surface-selected-subtle: var(--pds-surface-selected-subtle);
+  --color-surface-neutral:        var(--pds-surface-neutral);
+  --color-surface-neutral-hover:  var(--pds-surface-neutral-hovered);
+  --color-surface-neutral-press:  var(--pds-surface-neutral-pressed);
+  --color-surface-accent:         var(--pds-surface-accent);
+  --color-surface-accent-subtle:  var(--pds-surface-accent-subtle);
+  /* Data-cost chip (Show): bg-data-chip text-data-chip-fg border-data-chip-border */
+  --color-data-chip:         var(--pds-data-chip-bg);
+  --color-data-chip-fg:      var(--pds-data-chip-fg);
+  --color-data-chip-border:  var(--pds-data-chip-border);
+  --color-surface-danger:         var(--pds-surface-danger);
+  --color-surface-danger-subtle:  var(--pds-surface-danger-subtle);
+  --color-surface-success:        var(--pds-surface-success);
+  --color-surface-success-subtle: var(--pds-surface-success-subtle);
+  --color-surface-warning:        var(--pds-surface-warning);
+  --color-surface-warning-subtle: var(--pds-surface-warning-subtle);
+  --color-surface-info:           var(--pds-surface-info);
+  --color-surface-info-subtle:    var(--pds-surface-info-subtle);
+
+  /*
+   * Dimension colours — one per dimension of success. Categorical, not status.
+   * Usage: bg-dim-learning, border-dim-community, text-dim-work
+   */
+  --color-dim-learning:  var(--pds-surface-dim-learning);
+  --color-dim-community: var(--pds-surface-dim-community);
+  --color-dim-work:      var(--pds-surface-dim-work);
+  --color-dim-commerce:  var(--pds-surface-dim-commerce);
+  --color-dim-everyday:  var(--pds-surface-dim-everyday);
+  --color-dim-travel:    var(--pds-surface-dim-travel);
+
+  /*
+   * Border / Stroke
+   * Usage: border-stroke, border-stroke-focused, border-stroke-danger
+   */
+  --color-stroke:          var(--pds-border);
+  --color-stroke-subtle:   var(--pds-border-subtle);
+  --color-stroke-bold:     var(--pds-border-bold);
+  --color-stroke-focused:  var(--pds-border-focused);
+  --color-focus-halo:      var(--pds-border-focus-halo);
+  --color-stroke-brand:    var(--pds-border-brand);
+  --color-stroke-danger:   var(--pds-border-danger);
+  --color-stroke-success:  var(--pds-border-success);
+  --color-stroke-warning:  var(--pds-border-warning);
+  --color-stroke-input:    var(--pds-border-input);
+  --color-stroke-disabled: var(--pds-border-disabled);
+
+  /*
+   * Icon
+   * Usage: text-icon, text-icon-subtle, text-icon-brand
+   */
+  --color-icon:          var(--pds-icon);
+  --color-icon-subtle:   var(--pds-icon-subtle);
+  --color-icon-brand:    var(--pds-icon-brand);
+  --color-icon-inverse:  var(--pds-icon-inverse);
+  --color-icon-disabled: var(--pds-icon-disabled);
+  --color-icon-danger:   var(--pds-icon-danger);
+  --color-icon-success:  var(--pds-icon-success);
+  --color-icon-warning:  var(--pds-icon-warning);
+
+  /*
+   * Interactive / Action (buttons, links, active controls)
+   * Usage: bg-action-primary, bg-action-primary-hover, text-action-on-primary
+   *        bg-action-accent, bg-action-danger
+   */
+  --color-action-primary:          var(--pds-interactive-primary);
+  --color-action-primary-hover:    var(--pds-interactive-primary-hovered);
+  --color-action-primary-press:    var(--pds-interactive-primary-pressed);
+  --color-action-primary-subtle:   var(--pds-interactive-primary-subtle);
+  --color-action-primary-subtle-hover: var(--pds-interactive-primary-subtle-hovered);
+  --color-action-on-primary:       var(--pds-interactive-on-primary);
+  --color-action-accent:           var(--pds-interactive-accent);
+  --color-action-accent-hover:     var(--pds-interactive-accent-hovered);
+  --color-action-accent-press:     var(--pds-interactive-accent-pressed);
+  --color-action-on-accent:        var(--pds-interactive-on-accent);
+  --color-action-danger:           var(--pds-interactive-danger);
+  --color-action-danger-hover:     var(--pds-interactive-danger-hovered);
+  --color-action-on-danger:        var(--pds-interactive-on-danger);
+
+  /* Link */
+  --color-link:         var(--pds-link);
+  --color-link-hover:   var(--pds-link-hovered);
+  --color-link-visited: var(--pds-link-visited);
+
+  /*
+   * Raw palette — use only when no semantic token fits.
+   * Prefer the semantic names above.
+   * Usage: bg-navy-700, text-gold-400, border-navy-200
+   */
+  --color-navy-50:  var(--pal-navy-50);
+  --color-navy-100: var(--pal-navy-100);
+  --color-navy-200: var(--pal-navy-200);
+  --color-navy-300: var(--pal-navy-300);
+  --color-navy-400: var(--pal-navy-400);
+  --color-navy-500: var(--pal-navy-500);
+  --color-navy-600: var(--pal-navy-600);
+  --color-navy-700: var(--pal-navy-700);
+  --color-navy-800: var(--pal-navy-800);
+  --color-navy-900: var(--pal-navy-900);
+
+  --color-gold-50:  var(--pal-yellow-50);
+  --color-gold-100: var(--pal-yellow-100);
+  --color-gold-200: var(--pal-yellow-200);
+  --color-gold-300: var(--pal-yellow-300);
+  --color-gold-400: var(--pal-yellow-400);
+  --color-gold-500: var(--pal-yellow-500);
+  --color-gold-600: var(--pal-yellow-600);
+  --color-gold-700: var(--pal-yellow-700);
+  --color-gold-800: var(--pal-yellow-800);
+  --color-gold-900: var(--pal-yellow-900);
+
+  --color-slate-50:  var(--pal-slate-50);
+  --color-slate-100: var(--pal-slate-100);
+  --color-slate-200: var(--pal-slate-200);
+  --color-slate-300: var(--pal-slate-300);
+  --color-slate-400: var(--pal-slate-400);
+  --color-slate-500: var(--pal-slate-500);
+  --color-slate-600: var(--pal-slate-600);
+  --color-slate-700: var(--pal-slate-700);
+  --color-slate-800: var(--pal-slate-800);
+  --color-slate-900: var(--pal-slate-900);
+
+  /*
+   * Legacy aliases — existing code keeps working with no changes.
+   * Migrate gradually toward semantic names above.
+   */
+  --color-brand-blue:   var(--pal-navy-700);
+  --color-brand-yellow: var(--pal-yellow-400);
+  --color-brand-black:  #363740;
+  --color-brand-gray:   #A4A6B3;
+  --color-gray-scale:   #9FA2B4;
+  --color-accent-light: #DDE2FF;
+  --color-light-gray:   #F8F8F8;
+  --color-light-dark:   #D9D9D9;
+
+  /* ================================================================ */
+  /* BORDER RADIUS                                                     */
+  /* Generates: rounded-sm, rounded-md, rounded-lg, rounded-xl,       */
+  /*            rounded-pill                                           */
+  /* ================================================================ */
+  --radius-none: 0px;
+  --radius-sm:   6px;
+  --radius:      10px;
+  --radius-md:   10px;
+  --radius-lg:   16px;
+  --radius-xl:   24px;
+  --radius-pill: 9999px;
+  /* Intentionally no 2xl/3xl — use lg or xl max */
+
+  /* ================================================================ */
+  /* SHADOWS                                                           */
+  /* Generates: shadow-card, shadow-raised, shadow-overlay            */
+  /* Tailwind defaults (shadow-sm, shadow-lg) remapped to design system */
+  /* ================================================================ */
+  --shadow-none:    none;
+  --shadow-card:    var(--pds-shadow-card);
+  --shadow-raised:  var(--pds-shadow-raised);
+  --shadow-overlay: var(--pds-shadow-overlay);
+  --shadow-focus:   var(--pds-shadow-focus);
+  /* Tailwind shim — old code using shadow-sm/shadow-lg still works */
+  --shadow-sm:  var(--pds-shadow-card);
+  --shadow:     var(--pds-shadow-card);
+  --shadow-md:  var(--pds-shadow-raised);
+  --shadow-lg:  var(--pds-shadow-raised);
+  --shadow-xl:  var(--pds-shadow-overlay);
+  --shadow-2xl: var(--pds-shadow-overlay);
+
+  /* ================================================================ */
+  /* Z-INDEX                                                           */
+  /* Generates: z-base, z-raised, z-sticky, z-dropdown, z-overlay,     */
+  /*            z-modal, z-toast                                       */
+  /*                                                                   */
+  /* The namespace is --z-index-*, NOT --z-*. Tailwind v4 has no --z-* */
+  /* namespace, so the old `--z-modal: 400` here generated no rule at  */
+  /* all and `className="z-modal"` was inert — overlays stacked by DOM */
+  /* order alone. Do not rename these back.                            */
+  /*                                                                   */
+  /* Values live in pasipoti-tokens.css as --pds-z-*. One ladder:      */
+  /*   0 base · 10 raised · 100 sticky · 200 dropdown                  */
+  /*   300 overlay · 400 modal · 500 toast                             */
+  /* Hand-written z-10/z-40/z-50 in other apps are legacy, not a       */
+  /* second scale — see the migration map in pasipoti-tokens.css.      */
+  /* ================================================================ */
+  --z-index-base:     var(--pds-z-base);
+  --z-index-raised:   var(--pds-z-raised);
+  --z-index-sticky:   var(--pds-z-sticky);
+  --z-index-dropdown: var(--pds-z-dropdown);
+  --z-index-overlay:  var(--pds-z-overlay);
+  --z-index-modal:    var(--pds-z-modal);
+  --z-index-toast:    var(--pds-z-toast);
+
+  /* ================================================================ */
+  /* TRANSITION DURATION                                               */
+  /* ================================================================ */
+  --duration-fast:   100ms;
+  --duration-normal: 150ms;
+  --duration-slow:   300ms;
+  --duration-slower: 500ms;
+}

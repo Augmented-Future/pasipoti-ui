@@ -1,0 +1,584 @@
+/*
+ * Pasipoti Design System — Token File
+ * ====================================
+ * Import this ONCE per app, before any other CSS:
+ *   @import "../../pasipoti-tokens.css";   (adjust path as needed)
+ *
+ * THREE LAYERS (never skip layers — always reference the semantic token,
+ * not the raw palette value):
+ *
+ *   Layer 1 — Palette  (--pal-*)      raw values. Never use in components.
+ *   Layer 2 — Semantic (--pds-*)      PURPOSE-based. Use everywhere in app code.
+ *   Layer 3 — Component(--pds-btn-*)  component-specific defaults.
+ *   Layer 4 — Scale    (--pds-*)      typography, space, radius, shadow, motion.
+ *
+ * Inspired by Atlassian Design System token taxonomy (atlassian.design/foundations/design-tokens)
+ */
+
+/* ==========================================================================
+   LAYER 1 — PALETTE
+   Raw colour values. Single source of truth. Never reference in components —
+   go through a semantic token instead.
+   ========================================================================== */
+:root {
+  /* Primary — Navy #193059 */
+  --pal-navy-50:  #f1f4f9;
+  --pal-navy-100: #dee5f0;
+  --pal-navy-200: #b9c7dd;
+  --pal-navy-300: #8ea4c3;
+  --pal-navy-400: #5f7ba5;
+  --pal-navy-500: #36567f;
+  --pal-navy-600: #244069;
+  --pal-navy-700: #193059;
+  --pal-navy-800: #12234a;
+  --pal-navy-900: #0b1733;
+
+  /* Accent — Yellow #FDE32A */
+  --pal-yellow-50:  #fffdea;
+  --pal-yellow-100: #fff8c6;
+  --pal-yellow-200: #fff08e;
+  --pal-yellow-300: #ffe75b;
+  --pal-yellow-400: #fde32a;
+  --pal-yellow-500: #ecc900;
+  --pal-yellow-600: #c39e00;
+  --pal-yellow-700: #8a6e00;
+  --pal-yellow-800: #584800;
+  --pal-yellow-900: #2e2500;
+
+  /* Neutral — Slate */
+  --pal-slate-0:   #ffffff;
+  --pal-slate-50:  #F8FAFC;
+  --pal-slate-100: #F1F5F9;
+  --pal-slate-200: #E2E8F0;
+  --pal-slate-300: #CBD5E1;
+  --pal-slate-400: #94A3B8;
+  --pal-slate-550: #566377;   /* a11y: 5.5:1 on slate-100 (B-14) */
+  --pal-slate-500: #64748B;
+  --pal-slate-600: #475569;
+  --pal-slate-700: #334155;
+  --pal-slate-800: #1E293B;
+  --pal-slate-900: #0F172A;
+
+  /* Success — Green */
+  --pal-green-50:  #ecfdf5;
+  --pal-green-100: #d1fae5;
+  --pal-green-200: #a7f3d0;
+  --pal-green-500: #10B981;
+  --pal-green-600: #059669;
+  --pal-green-700: #047857;
+
+  /* Warning — Amber */
+  --pal-amber-50:  #fffbeb;
+  --pal-amber-100: #fef3c7;
+  --pal-amber-200: #fde68a;
+  --pal-amber-500: #F59E0B;
+  --pal-amber-600: #d97706;
+  --pal-amber-700: #b45309;
+
+  /* Danger — Red */
+  --pal-red-50:  #fef2f2;
+  --pal-red-100: #fee2e2;
+  --pal-red-200: #fecaca;
+  --pal-red-500: #EF4444;
+  --pal-red-600: #dc2626;
+  --pal-red-700: #b91c1c;
+
+  /* Info — Sky */
+  --pal-sky-50:  #f0f9ff;
+  --pal-sky-100: #e0f2fe;
+  --pal-sky-200: #bae6fd;
+  --pal-sky-500: #0EA5E9;
+  --pal-sky-600: #0284c7;
+  --pal-sky-700: #0369a1;
+
+  /* Categorical — one hue per dimension of success.
+     These are the only palette entries that exist to be told apart from each other
+     rather than to carry a status meaning. Navy stays the learning hue so the
+     original product keeps the brand colour. */
+  --pal-dim-learning:  #193059;
+  --pal-dim-community: #4a2c9c;
+  --pal-dim-work:      #1b6ca8;
+  --pal-dim-commerce:  #a37c00;
+  --pal-dim-everyday:  #0f766e;
+  --pal-dim-travel:    #b45309;
+}
+
+
+/* ==========================================================================
+   LAYER 2 — SEMANTIC TOKENS
+   Describe PURPOSE, not appearance. "What is this used for?" not "What colour?"
+   ========================================================================== */
+:root {
+
+  /* --- Text --- */
+  --pds-text:           var(--pal-slate-900);   /* primary body text */
+  --pds-text-subtle:    var(--pal-slate-600);   /* secondary, descriptions */
+  --pds-text-subtlest:  var(--pal-slate-550);   /* placeholders, hints, captions */
+  --pds-text-disabled:  var(--pal-slate-400);
+  --pds-text-inverse:   var(--pal-slate-0);     /* text on dark/brand bg */
+  --pds-text-brand:     var(--pal-navy-700);    /* brand-coloured text, links */
+  --pds-text-danger:    var(--pal-red-700);
+  --pds-text-success:   var(--pal-green-700);
+  --pds-text-warning:   var(--pal-amber-700);
+  --pds-text-info:      var(--pal-sky-700);
+  --pds-text-on-accent: var(--pal-navy-700);    /* dark text on yellow bg */
+
+  /* --- Chart marks ---
+     Deliberately NOT aliases of --pds-text-*. Two colours that read fine as
+     text next to each other can be indistinguishable as two fills side by
+     side, and the text steps are exactly that case: --pds-text-warning
+     (amber-600) against --pds-text-danger (red-600) sits below the
+     normal-vision separation floor, so a stacked bar of "due soon" and
+     "overdue" would be one smear even for a reader with full colour vision.
+     These are re-stepped off the same ramps until every adjacent pair clears
+     both the colour-vision-deficiency and normal-vision thresholds.
+     Neutral stays deliberately grey: "never done" is the absence of a state,
+     and every chart using these also carries a legend and direct labels, so
+     colour is never the only cue. */
+  --pds-chart-status-valid:   var(--pal-green-600);
+  --pds-chart-status-due:     var(--pal-amber-500);
+  --pds-chart-status-overdue: var(--pal-red-700);
+  --pds-chart-status-none:    var(--pal-slate-500);
+  /* Categorical series, assigned in fixed order — never cycled, never
+     reassigned when a filter changes how many series are on screen. */
+  --pds-chart-series-1: var(--pal-sky-600);
+  --pds-chart-series-2: var(--pal-amber-500);
+  --pds-chart-grid:     var(--pal-slate-200);
+
+  /* --- Surface / Background --- */
+  --pds-surface:               var(--pal-slate-50);   /* main page background */
+  --pds-surface-sunken:        var(--pal-slate-100);  /* sidebar, alt sections */
+  --pds-surface-raised:        var(--pal-slate-0);    /* cards */
+  --pds-surface-overlay:       var(--pal-slate-0);    /* modals, sheets, popovers */
+  --pds-surface-brand:         var(--pal-navy-700);   /* primary brand bg (hero sections) */
+  --pds-surface-brand-subtle:  var(--pal-navy-50);    /* light brand tint */
+  --pds-surface-selected:      var(--pal-navy-700);   /* selected item bg */
+  --pds-surface-selected-subtle: var(--pal-navy-50);  /* selected state, lighter */
+  --pds-surface-neutral:         var(--pal-slate-100);
+  --pds-surface-neutral-hovered: var(--pal-slate-200);
+  --pds-surface-neutral-pressed: var(--pal-slate-300);
+  --pds-surface-accent:        var(--pal-yellow-400); /* yellow accent section bg */
+  --pds-surface-accent-subtle: var(--pal-yellow-50);
+
+  /* Data-cost chip (Pasipoti Show: "≈18 MB" on every video). Yellow = the
+     brand accent, used here as a signal, never as decoration. */
+  --pds-data-chip-bg:     var(--pal-yellow-100);
+  --pds-data-chip-fg:     var(--pal-yellow-800);
+  --pds-data-chip-border: var(--pal-yellow-300);
+  --pds-surface-danger:        var(--pal-red-600);
+  --pds-surface-danger-subtle: var(--pal-red-50);
+  --pds-surface-success:       var(--pal-green-700);   /* B-14: white text 5.5:1 */
+  --pds-surface-success-subtle:var(--pal-green-50);
+  --pds-surface-warning:       var(--pal-amber-700);   /* B-14: white text 5.0:1 */
+  --pds-surface-warning-subtle:var(--pal-amber-50);
+  --pds-surface-info:          var(--pal-sky-700);     /* B-14: white text 5.9:1 */
+  --pds-surface-info-subtle:   var(--pal-sky-50);
+
+  /* --- Dimension surfaces ---
+     One per dimension of success, for the icon tiles and rules that identify which
+     dimension a product belongs to (the hub's match cards, the app-grid switcher,
+     the company section). Categorical, not status: never reuse these to mean
+     good/bad — that is what the danger/success/warning tokens above are for. */
+  --pds-surface-dim-learning:  var(--pal-dim-learning);
+  --pds-surface-dim-community: var(--pal-dim-community);
+  --pds-surface-dim-work:      var(--pal-dim-work);
+  --pds-surface-dim-commerce:  var(--pal-dim-commerce);
+  --pds-surface-dim-everyday:  var(--pal-dim-everyday);
+  --pds-surface-dim-travel:    var(--pal-dim-travel);
+
+  /* --- Border --- */
+  --pds-border:          var(--pal-slate-200);   /* default border */
+  --pds-border-subtle:   var(--pal-slate-100);   /* very light dividers */
+  --pds-border-bold:     var(--pal-slate-400);   /* strong separator */
+  --pds-border-focused:  var(--pal-navy-700);    /* focus ring border */
+  --pds-border-focus-halo: var(--pal-yellow-400); /* highlighter halo around a focused field (always paired with --pds-border-focused for contrast) */
+  --pds-border-brand:    var(--pal-navy-700);
+  --pds-border-danger:   var(--pal-red-500);
+  --pds-border-success:  var(--pal-green-500);
+  --pds-border-warning:  var(--pal-amber-500);
+  --pds-border-input:    var(--pal-slate-500);   /* form input border; B-14 WCAG 1.4.11 >=3:1 */
+  --pds-border-disabled: var(--pal-slate-200);
+
+  /* --- Icon --- */
+  --pds-icon:          var(--pal-slate-700);
+  --pds-icon-subtle:   var(--pal-slate-400);
+  --pds-icon-brand:    var(--pal-navy-700);
+  --pds-icon-inverse:  var(--pal-slate-0);
+  --pds-icon-disabled: var(--pal-slate-300);
+  --pds-icon-danger:   var(--pal-red-500);
+  --pds-icon-success:  var(--pal-green-500);
+  --pds-icon-warning:  var(--pal-amber-500);
+
+  /* --- Interactive (buttons, active controls) --- */
+  --pds-interactive-primary:          var(--pal-navy-700);   /* primary button bg */
+  --pds-interactive-primary-hovered:  var(--pal-navy-800);
+  --pds-interactive-primary-pressed:  var(--pal-navy-900);
+  --pds-interactive-primary-subtle:   var(--pal-navy-50);
+  --pds-interactive-primary-subtle-hovered: var(--pal-navy-100);
+  --pds-interactive-on-primary:       var(--pal-slate-0);    /* text on primary button */
+
+  --pds-interactive-accent:           var(--pal-yellow-400); /* accent/CTA button bg */
+  --pds-interactive-accent-hovered:   var(--pal-yellow-500);
+  --pds-interactive-accent-pressed:   var(--pal-yellow-600);
+  --pds-interactive-on-accent:        var(--pal-navy-700);   /* text on yellow button */
+
+  --pds-interactive-danger:           var(--pal-red-600);
+  --pds-interactive-danger-hovered:   var(--pal-red-700);
+  --pds-interactive-on-danger:        var(--pal-slate-0);
+
+  /* Focus ring — single source, used on all focusable elements */
+  --pds-focus-ring: var(--pal-navy-500);
+
+  /* --- Link --- */
+  --pds-link:         var(--pal-navy-700);
+  --pds-link-hovered: var(--pal-navy-800);
+  --pds-link-visited: var(--pal-navy-600);
+}
+
+
+/* ==========================================================================
+   LAYER 3 — COMPONENT TOKENS
+   Default values for reusable components. Override per-app if a product
+   needs a variant (e.g. landing site uses larger buttons).
+   ========================================================================== */
+:root {
+
+  /* --- Button --- */
+  --pds-btn-radius:      var(--pds-radius-md);   /* 10px — all buttons */
+  --pds-btn-height:      2.5rem;                 /* 40px — standard */
+  --pds-btn-height-sm:   2rem;                   /* 32px */
+  --pds-btn-height-lg:   3rem;                   /* 48px — hero CTAs only */
+  --pds-btn-px:          1rem;                   /* 16px */
+  --pds-btn-px-sm:       0.75rem;                /* 12px */
+  --pds-btn-px-lg:       1.5rem;                 /* 24px */
+  --pds-btn-font-size:   var(--pds-text-sm);
+  --pds-btn-font-weight: var(--pds-weight-medium);
+  --pds-btn-transition:  background-color var(--pds-duration-normal) var(--pds-ease-default),
+                         box-shadow var(--pds-duration-normal) var(--pds-ease-default);
+
+  /* --- Card --- */
+  --pds-card-bg:           var(--pds-surface-raised);
+  --pds-card-border:       var(--pds-border);
+  --pds-card-radius:       var(--pds-radius-lg);   /* 16px */
+  --pds-card-shadow:       var(--pds-shadow-card);
+  --pds-card-padding:      1.5rem;                 /* 24px */
+  --pds-card-padding-sm:   1rem;                   /* 16px */
+  --pds-card-padding-lg:   2rem;                   /* 32px */
+
+  /* --- Input / Form control --- */
+  --pds-input-bg:                var(--pds-surface-raised);
+  --pds-input-bg-disabled:       var(--pds-surface-sunken);
+  --pds-input-border:            var(--pds-border-input);
+  --pds-input-border-focused:    var(--pds-border-focused);
+  --pds-input-border-error:      var(--pds-border-danger);
+  --pds-input-radius:            var(--pds-radius-md);   /* 10px */
+  --pds-input-height:            2.5rem;                 /* 40px */
+  --pds-input-px:                0.75rem;                /* 12px */
+  --pds-input-text:              var(--pds-text);
+  --pds-input-placeholder:       var(--pds-text-subtlest);
+  --pds-input-disabled-text:     var(--pds-text-disabled);
+
+  /* --- Badge / Chip --- */
+  --pds-badge-radius:      var(--pds-radius-pill);
+  --pds-badge-px:          0.625rem;              /* 10px */
+  --pds-badge-py:          0.25rem;               /* 4px */
+  --pds-badge-font-size:   var(--pds-text-xs);
+  --pds-badge-font-weight: var(--pds-weight-medium);
+
+  /* --- Navigation item --- */
+  --pds-nav-text:            var(--pds-text-subtle);
+  --pds-nav-text-active:     var(--pds-text-brand);
+  --pds-nav-text-hover:      var(--pds-text);
+  --pds-nav-bg-active:       var(--pds-surface-selected-subtle);
+  --pds-nav-bg-hover:        var(--pds-surface-neutral);
+  --pds-nav-radius:          var(--pds-radius-md);
+  --pds-nav-px:              0.75rem;
+  --pds-nav-py:              0.625rem;
+
+  /* --- Modal / Sheet --- */
+  --pds-modal-bg:      var(--pds-surface-overlay);
+  --pds-modal-radius:  var(--pds-radius-lg);
+  --pds-modal-shadow:  var(--pds-shadow-overlay);
+  --pds-modal-padding: 1.5rem;
+
+  /* --- Tooltip --- */
+  --pds-tooltip-bg:     var(--pal-slate-800);
+  --pds-tooltip-text:   var(--pal-slate-0);
+  --pds-tooltip-radius: var(--pds-radius-sm);
+  --pds-tooltip-px:     0.625rem;
+  --pds-tooltip-py:     0.375rem;
+}
+
+
+/* ==========================================================================
+   LAYER 4 — SCALE TOKENS
+   Typography, spacing, radius, shadow, z-index, motion.
+   ========================================================================== */
+:root {
+
+  /* --- Typography — font families --- */
+  /* ONE family across every product: Archivo. Display uses the same family
+     (heavier weight / wider stretch) instead of a second face. */
+  --pds-font-brand:   'Archivo', 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --pds-font-display: 'Archivo', 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --pds-font-mono:    'JetBrains Mono', 'Fira Code', Consolas, monospace;
+
+  /* --- Typography — sizes (4px-step friendly) --- */
+  --pds-text-xs:   0.75rem;    /* 12px */
+  --pds-text-sm:   0.875rem;   /* 14px */
+  --pds-text-base: 1rem;       /* 16px */
+  --pds-text-lg:   1.125rem;   /* 18px */
+  --pds-text-xl:   1.25rem;    /* 20px */
+  --pds-text-2xl:  1.5rem;     /* 24px */
+  --pds-text-3xl:  1.875rem;   /* 30px */
+  --pds-text-4xl:  2.25rem;    /* 36px */
+  --pds-text-5xl:  3rem;       /* 48px */
+
+  /* --- Typography — weights --- */
+  --pds-weight-regular:   400;
+  --pds-weight-medium:    500;
+  --pds-weight-semibold:  600;
+  --pds-weight-bold:      700;
+
+  /* --- Typography — line heights --- */
+  --pds-leading-tight:   1.25;
+  --pds-leading-snug:    1.375;
+  --pds-leading-normal:  1.5;
+  --pds-leading-relaxed: 1.625;
+
+  /* --- Typography — letter spacing --- */
+  --pds-tracking-tight:  -0.025em;
+  --pds-tracking-normal:  0em;
+  --pds-tracking-wide:    0.05em;
+  --pds-tracking-widest:  0.15em;
+
+  /* --- Typography — roles (the official Pasipoti type scale) ---
+     Measured off pasipoti.com. Headings: Archivo 500 with tight tracking;
+     everything else at normal tracking. Display/H1/H2 shrink on narrow
+     screens (clamp) and reach their full size from ~1100px wide. */
+  --pds-type-heading-weight:   500;
+  --pds-type-heading-tracking: -0.028em;
+
+  --pds-type-display-size:     clamp(2.25rem, 1.5rem + 3vw, 3.5rem);   /* 36 → 56 */
+  --pds-type-display-leading:  1.04;
+  --pds-type-h1-size:          clamp(2rem, 1.4rem + 2.4vw, 3rem);      /* 32 → 48 */
+  --pds-type-h1-leading:       1.04;
+  --pds-type-h2-size:          clamp(1.5rem, 1.2rem + 1.2vw, 2rem);    /* 24 → 32 */
+  --pds-type-h2-leading:       1.04;
+  --pds-type-h3-size:          1.5rem;     /* 24 */
+  --pds-type-h3-leading:       1.04;
+  --pds-type-h4-size:          1.25rem;    /* 20 */
+  --pds-type-h4-leading:       1.05;
+
+  --pds-type-body-size:        1rem;       /* 16 */
+  --pds-type-body-leading:     1.5;        /* 24px */
+  --pds-type-body-weight:      400;
+  --pds-type-small-size:       0.875rem;   /* 14 */
+  --pds-type-small-leading:    1.5714;     /* 22px */
+  --pds-type-caption-size:     0.75rem;    /* 12 */
+  --pds-type-caption-leading:  1.3333;     /* 16px */
+  --pds-type-caption-weight:   500;
+  --pds-type-button-size:      0.875rem;   /* 14 */
+  --pds-type-button-weight:    500;
+
+  /* --- Spacing (4px grid) --- */
+  --pds-space-1:  4px;
+  --pds-space-2:  8px;
+  --pds-space-3:  12px;
+  --pds-space-4:  16px;
+  --pds-space-5:  20px;
+  --pds-space-6:  24px;
+  --pds-space-8:  32px;
+  --pds-space-10: 40px;
+  --pds-space-12: 48px;
+  --pds-space-16: 64px;
+  --pds-space-20: 80px;
+  --pds-space-24: 96px;
+
+  /* --- Border radius --- */
+  --pds-radius-none: 0px;
+  --pds-radius-sm:   6px;
+  --pds-radius-md:   10px;    /* standard control radius */
+  --pds-radius-lg:   16px;    /* card / modal radius */
+  --pds-radius-xl:   24px;    /* hero cards, large containers */
+  --pds-radius-pill: 9999px;  /* badges and chips ONLY — not buttons */
+
+  /* --- Shadows --- */
+  --pds-shadow-none:    none;
+  --pds-shadow-card:    0 1px 3px rgba(15, 23, 42, 0.08);
+  --pds-shadow-raised:  0 4px 12px rgba(15, 23, 42, 0.10);
+  --pds-shadow-overlay: 0 8px 32px rgba(15, 23, 42, 0.12);
+  --pds-shadow-focus:   0 0 0 3px var(--pds-focus-ring);
+
+  /* --- Z-index scale ---
+     THE platform stacking ladder — one scale, monotonic: every rung wins
+     against the one above it in this list. Chrome starts at 100 on purpose,
+     to clear the numbers vendored and third-party widgets bake in that we
+     cannot edit: @pasipoti/product-switcher's panel is z-index:60 and
+     FullCalendar's popover 9999. A ladder topping out at 60 would put a
+     modal underneath the product switcher.
+
+     Surfaced as z-* utility classes via --z-index-* in pasipoti-theme.css;
+     use the classes in components, not these vars.
+
+     Adopt per app, WHOLESALE. An app that mixes `z-dropdown` (200) with a
+     hand-written `z-50` modal puts the dropdown on top. Migration map:
+     z-10 -> z-raised, z-30/z-40 -> z-sticky | z-dropdown | z-overlay
+     (by role), z-50 -> z-modal. */
+  --pds-z-base:      0;   /* default flow                                   */
+  --pds-z-raised:   10;   /* sticky table head, overlapping card            */
+  --pds-z-sticky:  100;   /* sticky page header / app-shell toolbar         */
+  --pds-z-dropdown: 200;  /* menu + popover panels — must clear the header  */
+  --pds-z-overlay: 300;   /* scrim, backdrop, mobile drawer                 */
+  --pds-z-modal:   400;   /* dialog panel                                   */
+  --pds-z-toast:   500;   /* transient notifications, above everything      */
+
+  /* --- Motion --- */
+  --pds-duration-instant: 0ms;
+  --pds-duration-fast:    100ms;
+  --pds-duration-normal:  150ms;
+  --pds-duration-slow:    300ms;
+  --pds-duration-slower:  500ms;
+  --pds-ease-default: cubic-bezier(0.2, 0, 0, 1);   /* snappy */
+  --pds-ease-spring:  cubic-bezier(0.3, 0, 0, 1);   /* fluid */
+  --pds-ease-in:      cubic-bezier(0.4, 0, 1, 1);
+  --pds-ease-out:     cubic-bezier(0, 0, 0.2, 1);
+}
+
+
+/* ==========================================================================
+   DARK MODE — override only the semantic layer (Layer 2).
+   Palette (Layer 1) never changes. Scale (Layer 4) never changes.
+   ========================================================================== */
+[data-theme="dark"] {
+
+  /* Data-cost chip — dark yellow, so it reads as a signal not a lamp. */
+  --pds-data-chip-bg:     var(--pal-yellow-900);
+  --pds-data-chip-fg:     var(--pal-yellow-300);
+  --pds-data-chip-border: var(--pal-yellow-800);
+
+  /* Text */
+  --pds-text:          var(--pal-slate-50);
+  --pds-text-subtle:   var(--pal-slate-400);
+  --pds-text-subtlest: var(--pal-slate-500);
+  --pds-text-brand:    var(--pal-navy-300);
+  --pds-text-inverse:  var(--pal-slate-900);
+  /* B-14: light-mode status tokens were darkened for contrast; dark keeps its previous values */
+  --pds-text-danger:   var(--pal-red-600);
+  --pds-text-success:  var(--pal-green-600);
+  --pds-text-warning:  var(--pal-amber-600);
+  --pds-text-info:     var(--pal-sky-600);
+  --pds-surface-danger: var(--pal-red-500);
+  --pds-interactive-danger: var(--pal-red-500);
+  --pds-interactive-danger-hovered: var(--pal-red-600);
+  --pds-focus-ring:    var(--pal-navy-300);
+  --pds-surface-success: var(--pal-green-500);
+  --pds-surface-warning: var(--pal-amber-500);
+  --pds-surface-info:    var(--pal-sky-500);
+
+  /* Chart marks — chosen for the dark surface, not flipped from the light
+     set. A mark that clears 3:1 against white is often invisible against
+     #1a2234, so each slot steps one stop lighter on its own ramp. */
+  --pds-chart-status-valid:   var(--pal-green-500);
+  --pds-chart-status-due:     var(--pal-amber-500);
+  --pds-chart-status-overdue: var(--pal-red-500);
+  --pds-chart-status-none:    var(--pal-slate-400);
+  --pds-chart-series-1: var(--pal-sky-500);
+  --pds-chart-series-2: var(--pal-amber-500);
+  --pds-chart-grid:     var(--pal-slate-700);
+
+  /* Surface */
+  --pds-surface:               var(--pal-slate-900);
+  --pds-surface-sunken:        var(--pal-slate-800);
+  --pds-surface-raised:        #1a2234;
+  --pds-surface-overlay:       #1e2a3e;
+  --pds-surface-brand-subtle:  var(--pal-navy-900);
+  --pds-surface-selected-subtle: var(--pal-navy-900);
+  --pds-surface-neutral:         var(--pal-slate-800);
+  --pds-surface-neutral-hovered: var(--pal-slate-700);
+  --pds-surface-neutral-pressed: var(--pal-slate-600);
+
+  /* Border */
+  --pds-border:        var(--pal-slate-700);
+  --pds-border-subtle: var(--pal-slate-800);
+  --pds-border-bold:   var(--pal-slate-500);
+  --pds-border-input:  var(--pal-slate-600);
+  --pds-border-disabled: var(--pal-slate-700);
+
+  /* Icon */
+  --pds-icon:        var(--pal-slate-300);
+  --pds-icon-subtle: var(--pal-slate-500);
+
+  /* Interactive */
+  --pds-interactive-primary:         var(--pal-navy-400);
+  --pds-interactive-primary-hovered: var(--pal-navy-300);
+  --pds-interactive-primary-pressed: var(--pal-navy-200);
+  --pds-interactive-primary-subtle:  var(--pal-navy-900);
+  --pds-interactive-primary-subtle-hovered: var(--pal-navy-800);
+
+  /* Link */
+  --pds-link:         var(--pal-navy-300);
+  --pds-link-hovered: var(--pal-navy-200);
+
+  /* Input */
+  --pds-input-bg:          var(--pal-slate-800);
+  --pds-input-bg-disabled: var(--pal-slate-900);
+
+  /* Nav */
+  --pds-nav-bg-active: rgba(25, 48, 89, 0.4);
+}
+
+
+/* ==========================================================================
+   GLOBAL BASE — apply the tokens to HTML elements.
+   Each app's own CSS can override these if needed.
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  font-family: var(--pds-font-brand);
+  font-size: var(--pds-text-base);
+  font-weight: var(--pds-weight-regular);
+  line-height: var(--pds-leading-normal);
+  color: var(--pds-text);
+  background-color: var(--pds-surface);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* The official type scale on plain elements. In Tailwind's base layer, so any
+   utility class (text-h2, text-sm …) or app stylesheet on an element still wins;
+   only headings with no size of their own pick these up. */
+@layer base {
+  h1, h2, h3, h4 {
+    font-family: var(--pds-font-display);
+    font-weight: var(--pds-type-heading-weight);
+    letter-spacing: var(--pds-type-heading-tracking);
+  }
+  h1 { font-size: var(--pds-type-h1-size); line-height: var(--pds-type-h1-leading); }
+  h2 { font-size: var(--pds-type-h2-size); line-height: var(--pds-type-h2-leading); }
+  h3 { font-size: var(--pds-type-h3-size); line-height: var(--pds-type-h3-leading); }
+  h4 { font-size: var(--pds-type-h4-size); line-height: var(--pds-type-h4-leading); }
+  small { font-size: var(--pds-type-small-size); line-height: var(--pds-type-small-leading); }
+}
+
+/* Focus — single rule for the entire platform */
+:focus-visible {
+  outline: 2px solid var(--pds-border-focused);
+  outline-offset: 2px;
+  border-radius: var(--pds-radius-sm);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* RTL */
+[dir="rtl"] { text-align: right; }
+[dir="ltr"]  { text-align: left; }
