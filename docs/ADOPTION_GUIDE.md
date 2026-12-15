@@ -61,3 +61,9 @@ When an app migrates, it creates as little as possible.
 3. **Check before you create.** Search the kit's exports and the playground first. Compose existing pieces (for example `DropdownMenu` + `Button` + `Avatar`) before proposing a new one.
 4. **No style forks.** No local helpers that re-implement kit classes (such as splitting field classes), no copies of tokens, no app-level overrides of kit look with `!important` classes. If a width, size or slot is missing, that is a kit gap: report it.
 5. **Review rule:** a migration pull request that adds a new generic component, wrapper or style helper is sent back unless it names the kit gap it could not fill and links the kit issue.
+
+## Touch targets and small text (0.3.10)
+
+- Header icon buttons (menu, close) are 44px below `md` and on coarse pointers, 40px with a mouse. The account switcher, product switcher and WhatsApp triggers do the same in their own packages. Anything an app puts in `AppHeader` `actions` (for example a notification bell) is the app's own button: give it `h-11 w-11 md:h-10 md:w-10 pointer-coarse:h-11 pointer-coarse:w-11` (hit area only, the icon stays the same size).
+- `Badge` is 12px by default (the hint token is unchanged). Use `size="md"` where the badge is a status a person must read on a phone: 14px below `md`, 12px from tablet up.
+- `SuccessState` takes `stampBrand` for the stamp's upper arc (default "Pasipoti"). `Stamp` is exported from `@pasipoti/ui`.

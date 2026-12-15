@@ -11,6 +11,8 @@ export interface SuccessStateProps {
   /** Under the tick on the stamp, usually the date. */
   stampCaption?: string;
   stampSize?: StampSize;
+  /** Text on the stamp's upper arc. Default "Pasipoti" (the Stamp default). */
+  stampBrand?: string;
   /** Primary and secondary actions (pass your Button elements). */
   actions?: React.ReactNode;
   className?: string;
@@ -26,11 +28,12 @@ export const SuccessState: React.FC<SuccessStateProps> = ({
   stampLabel,
   stampCaption,
   stampSize = 'lg',
+  stampBrand,
   actions,
   className = '',
 }) => (
   <div role="status" className={`flex flex-col items-center text-center px-4 py-12 ${className}`.trim()}>
-    <Stamp label={stampLabel} caption={stampCaption} size={stampSize} />
+    <Stamp label={stampLabel} caption={stampCaption} size={stampSize} brand={stampBrand} />
     <h2 className="text-h3 text-fg mt-6 max-w-md text-balance">{title}</h2>
     {description && <p className="text-body text-fg-subtle mt-2 max-w-md text-pretty">{description}</p>}
     {actions && <div className="mt-6 flex flex-wrap items-center justify-center gap-3">{actions}</div>}

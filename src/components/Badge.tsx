@@ -2,8 +2,16 @@ import React from 'react';
 
 type BadgeTone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info' | 'accent';
 
+export type BadgeSize = 'sm' | 'md';
+
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   tone?: BadgeTone;
+  /**
+   * `sm` (default): 12px everywhere, unchanged.
+   * `md`: 14px on phones (below `md`), 12px from tablet up. Use it where the badge is the status a
+   * person must read on a phone (fee paid or due, enrolment state).
+   */
+  size?: BadgeSize;
   className?: string;
   children?: React.ReactNode;
 }
@@ -13,7 +21,12 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
  * badges always carry words). min-w-0 + max-w-full + break-words let a long Kinyarwanda label wrap
  * instead of overflowing a 360px screen. Full pill radius; 10px side padding keeps text clear of the curve.
  */
-const baseClasses = 'inline-flex max-w-full min-w-0 items-center gap-1 rounded-pill border px-2.5 py-0.5 text-xs leading-4 font-medium tabular-nums break-words';
+const baseClasses = 'inline-flex max-w-full min-w-0 items-center gap-1 rounded-pill border px-2.5 py-0.5 font-medium tabular-nums break-words';
+
+const sizeClasses: Record<BadgeSize, string> = {
+  sm: 'text-xs leading-4',
+  md: 'text-sm leading-5 md:text-xs md:leading-4',
+};
 
 const toneClasses: Record<BadgeTone, string> = {
   neutral: 'bg-surface-neutral text-fg-subtle border-stroke',
@@ -25,8 +38,8 @@ const toneClasses: Record<BadgeTone, string> = {
   accent: 'bg-surface-accent text-fg-on-accent border-transparent',
 };
 
-export const Badge: React.FC<BadgeProps> = ({ tone = 'neutral', className = '', children, ...props }) => {
-  const classes = [baseClasses, toneClasses[tone], className].filter(Boolean).join(' ');
+export const Badge: React.FC<BadgeProps> = ({ tone = 'neutral', size = 'sm', className = '', children, ...props }) => {
+  const classes = [baseClasses, sizeClasses[size], toneClasses[tone], className].filter(Boolean).join(' ');
 
   return (
     <span className={classes} {...props}>

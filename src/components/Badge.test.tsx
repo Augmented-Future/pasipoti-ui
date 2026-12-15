@@ -28,4 +28,14 @@ describe('Badge', () => {
     expect(screen.getByText('New').className).toContain('text-xs');
     expect(screen.getByText('New').className).not.toContain('text-2xs');
   });
+
+  it('size md is 14px on phones and 12px from tablet up; the default stays 12px', () => {
+    render(<><Badge size="md">Due</Badge><Badge>Paid</Badge></>);
+    const md = screen.getByText('Due').className;
+    expect(md).toContain('text-sm');
+    expect(md).toContain('md:text-xs');
+    const sm = screen.getByText('Paid').className;
+    expect(sm).toContain('text-xs');
+    expect(sm).not.toContain('text-sm');
+  });
 });

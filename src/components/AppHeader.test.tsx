@@ -198,4 +198,12 @@ describe('AppHeader slots (craft pass 3)', () => {
     expect(link.className).toContain('pointer-coarse:h-11');
     expect(link.className).toContain('inset_0_-3px');
   });
+  it('the menu button is 44px on phones and 40px from tablet up (hit area, no desktop bloat)', () => {
+    render(<AppHeader product="classes" nav={NAV} pathname="/studio/courses" />);
+    const btn = screen.getByRole('button', { name: /menu/i });
+    expect(btn.className).toContain('h-11');
+    expect(btn.className).toContain('w-11');
+    expect(btn.className).toContain('md:h-10');
+    expect(btn.className).toContain('pointer-coarse:h-11');
+  });
 });

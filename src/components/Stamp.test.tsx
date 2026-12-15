@@ -55,6 +55,22 @@ describe('Stamp', () => {
 });
 
 describe('SuccessState', () => {
+  it('prints PASIPOTI on the stamp by default and the given stampBrand when set', () => {
+    const arc = (c: HTMLElement) => Array.from(c.querySelectorAll('textPath')).map((n) => n.textContent);
+    const a = render(<SuccessState title="Paid" stampLabel="Paid" />);
+    expect(arc(a.container)).toContain('PASIPOTI');
+    a.unmount();
+    const b = render(<SuccessState title="Paid" stampLabel="Paid" stampBrand="Rotary Kigali" />);
+    expect(arc(b.container)).toContain('ROTARY KIGALI');
+    expect(arc(b.container)).not.toContain('PASIPOTI');
+  });
+
+  it('Stamp and SuccessState are exported from the package entry', async () => {
+    const kit = await import('../index');
+    expect(kit.Stamp).toBeDefined();
+    expect(kit.SuccessState).toBeDefined();
+  });
+
   it('announces the outcome as a status with the stamp, words and actions', () => {
     render(
       <SuccessState
