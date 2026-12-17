@@ -1,0 +1,193 @@
+import React from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { PagePreview } from './PagePreview';
+import { ThumbnailCard } from './ThumbnailCard';
+import { TemplateTile, BlankMark } from './TemplateTile';
+import { CommandPalette } from './CommandPalette';
+import { Ruler } from './Ruler';
+import { flattenMenuEntries, groupIntoSubmenus } from './menuGroups';
+import type { MenuEntry } from './Menu';
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe('PagePreview', () => {
+  it('is decorative and shows the title on a document, a grid on a sheet', () => {
+    const { container, rerender } = render(<PagePreview title="Budget 2027" />);
+    expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+    expect(container.textContent).toContain('Budget 2027');
+    rerender(<PagePreview kind="sheet" title="Ignored" />);
+    expect(container.textContent).not.toContain('Ignored');
+    expect(container.querySelectorAll('.grid > span')).toHaveLength(24);
+  });
+});
+
+describe('ThumbnailCard', () => {
+  it('opens from the picture + name button and keeps the trailing action separate', () => {
+    const onOpen = vi.fn();
+    const onMenu = vi.fn();
+    render(
+      <ThumbnailCard
+        preview={<PagePreview />}
+        title="Term 1 parent letter"
+        meta="Opened Dec 17, 2026"
+        action={<button onClick={onMenu}>More</button>}
+        onOpen={onOpen}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Open Term 1 parent letter' }));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onMenu).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Opened Dec 17, 2026')).toBeInTheDocument();
+  });
+
+  it('lets the open button carry a different spoken name', () => {
+    render(<ThumbnailCard preview={null} title="Plan" openLabel="Open plan in the editor" onOpen={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Open plan in the editor' })).toBeInTheDocument();
+  });
+});
+
+describe('TemplateTile', () => {
+  it('names the tile, shows the quiet second line, and does nothing while disabled', () => {
+    const onClick = vi.fn();
+    const { rerender } = render(
+      <TemplateTile label="Letter" sublabel="Classic" onClick={onClick}>
+        <BlankMark />
+      </TemplateTile>,
+    );
+    expect(screen.getByText('Classic')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Letter' }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    rerender(
+      <TemplateTile label="Letter" onClick={onClick} disabled>
+        x
+      </TemplateTile>,
+    );
+    expect(screen.getByRole('button', { name: 'Letter' })).toBeDisabled();
+  });
+});
+
+describe('CommandPalette', () => {
+  const items = [
+    { id: 'a', label: 'File › Print', shortcut: 'Ctrl+P', onSelect: vi.fn() },
+    { id: 'b', label: 'Tools › Word count', onSelect: vi.fn() },
+    { id: 'c', label: 'View › Show word count', onSelect: vi.fn() },
+  ];
+
+  it('narrows as you type, runs the first row on Enter, after closing', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const onClose = vi.fn();
+    render(<CommandPalette open onClose={onClose} items={items} title="Search the menus" />);
+    const box = screen.getByRole('textbox', { name: 'What do you want to do?' });
+    fireEvent.change(box, { target: { value: 'word' } });
+    expect(screen.getAllByRole('button', { name: /word count/i })).toHaveLength(2);
+    expect(screen.queryByText('File › Print')).toBeNull();
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(onClose).toHaveBeenCalled();
+    expect(items[1].onSelect).not.toHaveBeenCalled();
+    await act(async () => {
+      vi.runAllTimers();
+    });
+    expect(items[1].onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it('says so when nothing matches', () => {
+    render(<CommandPalette open onClose={() => {}} items={items} emptyText="No menu item matches that." />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'zzz' } });
+    expect(screen.getByText('No menu item matches that.')).toBeInTheDocument();
+  });
+});
+
+describe('menu grouping', () => {
+  const run = () => {};
+  const flat: MenuEntry[] = [
+    { type: 'label', label: 'Text' },
+    { label: 'Bold', onSelect: run },
+    { type: 'label', label: 'Capitalisation' },
+    { label: 'UPPERCASE', onSelect: run },
+    { type: 'label', label: 'Font' },
+    { label: 'Family', submenu: [{ label: 'Arial', onSelect: run }] },
+    { type: 'label', label: 'Lists and indent' },
+    { label: 'Bulleted list', onSelect: run },
+    { label: 'Increase indent', onSelect: run },
+    { type: 'separator', id: 's' },
+    { label: 'Clear formatting', onSelect: run },
+  ];
+  const grouped = groupIntoSubmenus(flat, {
+    Text: 'Text',
+    Capitalisation: 'Text',
+    Font: null,
+    'Lists and indent': (e) => (/indent/i.test(String((e as { label?: unknown }).label)) ? 'Align & indent' : 'Bullets & numbering'),
+  });
+
+  it('moves headed groups into submenus, keeps null groups on top, and leaves what follows a separator alone', () => {
+    const labels = grouped.map((e) => (e.type === 'separator' ? '---' : String((e as { label?: unknown }).label)));
+    expect(labels).toEqual(['Text', 'Family', 'Bullets & numbering', 'Align & indent', '---', 'Clear formatting']);
+    const text = grouped[0] as { submenu: MenuEntry[] };
+    expect(text.submenu.map((e) => String((e as { label?: unknown }).label))).toEqual(['Bold', 'Capitalisation', 'UPPERCASE']);
+  });
+
+  it('flattens a menu tree into searchable paths, skipping greyed items', () => {
+    const items = flattenMenuEntries([
+      { label: 'Format', entries: grouped },
+      { label: 'Edit', entries: [{ label: 'Undo', shortcut: 'Ctrl+Z', disabled: true, onSelect: run }, { label: 'Redo', onSelect: run }] },
+    ]);
+    const labels = items.map((i) => i.label);
+    expect(labels).toContain('Format › Text › Bold');
+    expect(labels).toContain('Format › Align & indent › Increase indent');
+    expect(labels).toContain('Edit › Redo');
+    expect(labels).not.toContain('Edit › Undo');
+  });
+});
+
+describe("Ruler", () => {
+  it("exposes both margins as sliders with spoken values", () => {
+    render(<Ruler length={210} start={25.4} end={25.4} unit="cm" />);
+    const left = screen.getByRole("slider", { name: "Left margin" });
+    expect(left).toHaveAttribute("aria-valuetext", "2.54 cm");
+    expect(screen.getByRole("slider", { name: "Right margin" })).toHaveAttribute("aria-valuetext", "2.54 cm");
+  });
+
+  it("moves a margin with the arrow keys, 1 mm a press and 5 mm with Shift, and commits each", () => {
+    const onChange = vi.fn();
+    const onCommit = vi.fn();
+    render(<Ruler length={210} start={20} end={20} onChange={onChange} onCommit={onCommit} />);
+    const left = screen.getByRole("slider", { name: "Left margin" });
+    fireEvent.keyDown(left, { key: "ArrowRight" });
+    expect(onCommit).toHaveBeenLastCalledWith({ start: 21, end: 20 });
+    fireEvent.keyDown(left, { key: "ArrowLeft", shiftKey: true });
+    expect(onCommit).toHaveBeenLastCalledWith({ start: 15, end: 20 });
+    const right = screen.getByRole("slider", { name: "Right margin" });
+    fireEvent.keyDown(right, { key: "ArrowLeft" });
+    // moving the right handle left makes the right margin bigger
+    expect(onCommit).toHaveBeenLastCalledWith({ start: 20, end: 21 });
+  });
+
+  it("never lets the text area get narrower than the minimum", () => {
+    const onCommit = vi.fn();
+    render(<Ruler length={100} start={30} end={40} minText={30} onCommit={onCommit} />);
+    fireEvent.keyDown(screen.getByRole("slider", { name: "Left margin" }), { key: "ArrowRight", shiftKey: true });
+    expect(onCommit).toHaveBeenLastCalledWith({ start: 30, end: 40 });
+  });
+
+  it("is read-only for a viewer: no tab stop, no change", () => {
+    const onCommit = vi.fn();
+    render(<Ruler length={210} start={20} end={20} disabled onCommit={onCommit} />);
+    const left = screen.getByRole("slider", { name: "Left margin" });
+    expect(left).toHaveAttribute("tabindex", "-1");
+    fireEvent.keyDown(left, { key: "ArrowRight" });
+    expect(onCommit).not.toHaveBeenCalled();
+  });
+
+  it("counts inches from the left margin", () => {
+    const { container } = render(<Ruler length={216} start={25.4} end={25.4} unit="in" />);
+    const labels = Array.from(container.querySelectorAll("span.text-fg-subtle")).map((n) => n.textContent);
+    expect(labels).toContain("1");
+    expect(labels).toContain("6");
+  });
+});

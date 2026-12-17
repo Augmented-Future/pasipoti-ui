@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ListRow as KitListRow, List as KitList } from '../../src/components/ListRow';
 import { Accordion, Button, FilterBar, FocusPanel, List, ListRow, ProgressBar, Section, StatCard, Avatar } from '../../src/index';
+import { BlankMark, CommandPalette, PagePreview, Ruler, TemplateTile, ThumbnailCard } from '../../src/groups/documents';
 import { CheckCircle2, AlertTriangle, Wallet } from '../../src/icons/icons';
 
 export default function PatternsSection() {
@@ -58,6 +59,7 @@ export default function PatternsSection() {
         />
       </Section>
       <Round6PatternsDemo />
+      <DocumentsPatternsDemo />
     </div>
   );
 }
@@ -71,6 +73,38 @@ function Round6PatternsDemo() {
           <KitListRow key={id} title={title} detail={detail} selected={sel === id} onClick={() => setSel(id)} />
         ))}
       </KitList>
+    </Section>
+  );
+}
+
+function DocumentsPatternsDemo() {
+  const [open, setOpen] = useState(false);
+  const [m, setM] = useState({ start: 25.4, end: 25.4 });
+  return (
+    <Section title="0.3.14: documents" description="Template row, recent-documents cards, search the menus.">
+      <div className="flex flex-wrap gap-4 mb-6">
+        <TemplateTile label="Blank document" onClick={() => {}}>
+          <BlankMark />
+        </TemplateTile>
+        <TemplateTile label="Meeting notes" sublabel="Plain" onClick={() => {}}>
+          <PagePreview title="Meeting notes" />
+        </TemplateTile>
+      </div>
+      <div className="grid max-w-3xl gap-4 sm:grid-cols-3 mb-6">
+        <ThumbnailCard preview={<PagePreview title="Term 1 parent letter" />} title="Term 1 parent letter" meta="Opened 17 Dec 2026" onOpen={() => {}} />
+        <ThumbnailCard preview={<PagePreview kind="sheet" />} title="Fees tracker, with a very long name that must be cut with an ellipsis" meta="Opened 16 Dec 2026" onOpen={() => {}} />
+      </div>
+      <div className="max-w-xl mb-6"><Ruler length={210} start={m.start} end={m.end} onChange={setM} /></div>
+      <Button variant="secondary" onClick={() => setOpen(true)}>Search the menus</Button>
+      <CommandPalette
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Search the menus"
+        items={[
+          { id: 'p', label: 'File › Print', shortcut: 'Ctrl+P', onSelect: () => {} },
+          { id: 'w', label: 'Tools › Word count', onSelect: () => {} },
+        ]}
+      />
     </Section>
   );
 }

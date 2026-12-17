@@ -37,6 +37,8 @@ Overlays and feedback: Modal, Drawer, Popover, Tooltip, ConfirmDialog, ToastProv
 
 Navigation and layout: AppHeader, TopNav, Tabs, Breadcrumbs, PageHeader, Pagination, Card.
 
+Documents: PagePreview, ThumbnailCard (recent-documents card), TemplateTile / BlankMark ("start a new" row), CommandPalette ("search the menus"), Ruler (page ruler with draggable margins), groupIntoSubmenus and flattenMenuEntries (turn a long menu into Google-style submenus, and a menu tree into palette items).
+
 Data: Table (sortable columns), Pagination.
 
 Editorial (marketing-style): Band, Frame, Display, Lede, Eyebrow, QuarterDisc, Marker, Arrow, ActionLink, ActionLabel.

@@ -69,4 +69,5 @@ export * from './groups/inputs';
 export * from './groups/pickers';
 export * from './groups/signature';
 export * from './groups/backlog';
+export * from './groups/documents';
 export * from './icons';

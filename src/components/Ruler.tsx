@@ -1,0 +1,183 @@
+import React, { useRef, useState } from 'react';
+import { focusRing } from './focusRing';
+
+export type RulerUnit = 'cm' | 'in';
+export interface RulerMargins {
+  /** Left margin in millimetres (distance from the left edge of the page). */
+  start: number;
+  /** Right margin in millimetres (distance from the right edge of the page). */
+  end: number;
+}
+
+export interface RulerProps extends RulerMargins {
+  /** Page width in millimetres. The ruler fills its container; the container should be the page's width. */
+  length: number;
+  unit?: RulerUnit;
+  /** Fires on every pointer move or key press with the margins as they would be. Use it to preview. */
+  onChange?: (next: RulerMargins) => void;
+  /** Fires once when a drag is released or a key is pressed: the moment to save. */
+  onCommit?: (next: RulerMargins) => void;
+  /** Shows the ruler but lets nobody move the margins (a viewer). */
+  disabled?: boolean;
+  /** Narrowest the text area may get, in mm. Default 30. */
+  minText?: number;
+  startLabel?: string;
+  endLabel?: string;
+  className?: string;
+}
+
+const round = (n: number) => Math.round(n * 10) / 10;
+
+function format(mm: number, unit: RulerUnit): string {
+  return unit === 'in' ? `${round(mm / 25.4 * 100) / 100} in` : `${round(mm / 10 * 100) / 100} cm`;
+}
+
+/*
+ * A page ruler (the strip above a word-processor page): ticks and numbers counted from the left margin, the margins
+ * shaded, and a handle on each margin that can be dragged or moved with the arrow keys (Shift = bigger steps).
+ *
+ * It draws in percentages of its own width, so it stays true at any zoom: put it in a box as wide as the page.
+ * The handles are `role="slider"`s with spoken values, so the margins can be changed without a mouse.
+ */
+export const Ruler: React.FC<RulerProps> = ({
+  length,
+  start,
+  end,
+  unit = 'cm',
+  onChange,
+  onCommit,
+  disabled = false,
+  minText = 30,
+  startLabel = 'Left margin',
+  endLabel = 'Right margin',
+  className = '',
+}) => {
+  const box = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState<'start' | 'end' | null>(null);
+
+  const unitMm = unit === 'in' ? 25.4 : 10;
+  const pct = (mm: number) => `${(mm / length) * 100}%`;
+
+  const clamp = (which: 'start' | 'end', mm: number, cur: RulerMargins): RulerMargins => {
+    if (which === 'start') return { start: round(Math.min(Math.max(0, mm), length - cur.end - minText)), end: cur.end };
+    return { start: cur.start, end: round(Math.min(Math.max(0, length - mm), length - cur.start - minText)) };
+  };
+
+  const mmAt = (clientX: number) => {
+    const r = box.current!.getBoundingClientRect();
+    return ((clientX - r.left) / r.width) * length;
+  };
+
+  const last = useRef<RulerMargins>({ start, end });
+  last.current = drag ? last.current : { start, end };
+
+  const down = (which: 'start' | 'end') => (e: React.PointerEvent) => {
+    if (disabled) return;
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    last.current = { start, end };
+    setDrag(which);
+  };
+  const move = (e: React.PointerEvent) => {
+    if (!drag) return;
+    const next = clamp(drag, mmAt(e.clientX), last.current);
+    last.current = next;
+    onChange?.(next);
+  };
+  const up = () => {
+    if (!drag) return;
+    setDrag(null);
+    onCommit?.(last.current);
+  };
+  const key = (which: 'start' | 'end') => (e: React.KeyboardEvent) => {
+    if (disabled) return;
+    const step = e.shiftKey ? 5 : 1;
+    const dir = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
+    if (!dir) return;
+    e.preventDefault();
+    const cur = { start, end };
+    const pos = which === 'start' ? start : length - end;
+    const next = clamp(which, pos + dir * step, cur);
+    onChange?.(next);
+    onCommit?.(next);
+  };
+
+  // Ticks every 1/8 inch or 1 mm counted from the left margin, so "0" sits on the margin like Google's ruler.
+  const minor = unit === 'in' ? 25.4 / 8 : 1;
+  const ticks: { mm: number; kind: 'major' | 'mid' | 'minor'; n?: number }[] = [];
+  const kFrom = -Math.floor(start / minor);
+  const kTo = Math.floor((length - start) / minor);
+  const perUnit = Math.round(unitMm / minor);
+  for (let k = kFrom; k <= kTo; k++) {
+    const mm = start + k * minor;
+    if (mm < 0 || mm > length) continue;
+    const inUnit = ((k % perUnit) + perUnit) % perUnit;
+    if (inUnit === 0) ticks.push({ mm, kind: 'major', n: Math.abs(k / perUnit) });
+    else if (inUnit * 2 === perUnit) ticks.push({ mm, kind: 'mid' });
+    else ticks.push({ mm, kind: 'minor' });
+  }
+
+  const handle = (which: 'start' | 'end') => {
+    const pos = which === 'start' ? start : length - end;
+    const value = which === 'start' ? start : end;
+    return (
+      <div
+        role="slider"
+        aria-label={which === 'start' ? startLabel : endLabel}
+        aria-orientation="horizontal"
+        aria-valuemin={0}
+        aria-valuemax={Math.round(length - minText)}
+        aria-valuenow={Math.round(value)}
+        aria-valuetext={format(value, unit)}
+        aria-disabled={disabled || undefined}
+        tabIndex={disabled ? -1 : 0}
+        onPointerDown={down(which)}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+        onKeyDown={key(which)}
+        title={`${which === 'start' ? startLabel : endLabel}: ${format(value, unit)}`}
+        className={`absolute top-0 h-full w-3 -translate-x-1/2 touch-none select-none ${disabled ? 'cursor-default' : 'cursor-ew-resize'} ${focusRing}`}
+        style={{ left: pct(pos) }}
+      >
+        <span className={`absolute left-1/2 top-0 h-full w-[3px] -translate-x-1/2 rounded-sm ${disabled ? 'bg-fg-subtle' : 'bg-action-primary'} ${drag === which ? 'opacity-100' : 'opacity-80'}`} />
+      </div>
+    );
+  };
+
+  return (
+    <div
+      ref={box}
+      role="group"
+      aria-label="Page ruler"
+      className={`relative h-6 w-full overflow-hidden rounded-sm border border-stroke bg-surface-raised ${className}`.trim()}
+    >
+      <div className="absolute inset-y-0 left-0 bg-surface-neutral" style={{ width: pct(start) }} aria-hidden="true" />
+      <div className="absolute inset-y-0 right-0 bg-surface-neutral" style={{ width: pct(end) }} aria-hidden="true" />
+      <div aria-hidden="true" className="absolute inset-0">
+        {ticks.map((t) =>
+          t.kind === 'major' ? (
+            <React.Fragment key={t.mm}>
+              {t.n ? (
+                <span className="absolute top-0.5 -translate-x-1/2 text-[10px] leading-none text-fg-subtle" style={{ left: pct(t.mm) }}>
+                  {t.n}
+                </span>
+              ) : (
+                <span className="absolute bottom-0 h-2 w-px bg-fg-subtle" style={{ left: pct(t.mm) }} />
+              )}
+            </React.Fragment>
+          ) : (
+            <span
+              key={t.mm}
+              className={`absolute bottom-0 w-px ${t.kind === 'mid' ? 'h-2 bg-fg-subtle' : 'h-1 bg-stroke-input'}`}
+              style={{ left: pct(t.mm) }}
+            />
+          ),
+        )}
+      </div>
+      {handle('start')}
+      {handle('end')}
+    </div>
+  );
+};
+Ruler.displayName = 'PasipotiRuler';
