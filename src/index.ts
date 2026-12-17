@@ -22,7 +22,7 @@ export { Spinner } from './components/Spinner';
 export type { SpinnerProps, SpinnerSize } from './components/Spinner';
 
 export { Select } from './components/Select';
-export type { SelectProps, SelectOption } from './components/Select';
+export type { SelectProps, SelectOption, SelectTone } from './components/Select';
 
 export { EmptyState } from './components/EmptyState';
 export type { EmptyStateProps, EmptyStateAction } from './components/EmptyState';

@@ -31,7 +31,7 @@ Icons come from `@pasipoti/ui` too (do not import `lucide-react` directly in app
 
 ## Components
 
-Primitives: Button, Input, Textarea, Select, Checkbox, Radio / RadioGroup, Switch, SearchInput, FormField (FieldLabel, FieldMessage), Badge, Avatar / AvatarGroup, Spinner, Skeleton (SkeletonRow, SkeletonList), Icon.
+Primitives: Button, Input, Textarea, Select, Checkbox, Radio / RadioGroup, Switch, VisibilityPanel (public/private choice), SearchInput, FormField (FieldLabel, FieldMessage), Badge, Avatar / AvatarGroup, Spinner, Skeleton (SkeletonRow, SkeletonList), Icon.
 
 Overlays and feedback: Modal, Drawer, Popover, Tooltip, ConfirmDialog, ToastProvider / useToast, Alert, EmptyState, ErrorState.
 

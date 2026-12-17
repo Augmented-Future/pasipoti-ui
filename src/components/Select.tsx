@@ -39,6 +39,11 @@ export interface SelectProps {
   optional?: boolean;
   requiredText?: string;
   optionalText?: string;
+  /**
+   * Colours the closed field to show a state in words and colour together (for example Draft or Published).
+   * Leave it out for an ordinary form field. The text is always the label, so colour is never the only cue.
+   */
+  tone?: SelectTone;
   /** `md` = 40px (default), `sm` = 32px. */
   selectSize?: 'sm' | 'md';
   /** Focus the field when the page or dialog opens. */
@@ -57,10 +62,20 @@ export interface SelectProps {
   'aria-required'?: boolean | 'true' | 'false';
 }
 
+export type SelectTone = 'neutral' | 'success' | 'info' | 'warning' | 'danger';
+
+const toneClasses: Record<SelectTone, string> = {
+  neutral: 'bg-surface-neutral text-fg border-stroke-input',
+  success: 'bg-surface-success-subtle text-fg-success border-stroke-success',
+  info: 'bg-surface-info-subtle text-fg-info border-stroke-brand',
+  warning: 'bg-surface-warning-subtle text-fg-warning border-stroke-warning',
+  danger: 'bg-surface-danger-subtle text-fg-danger border-stroke-danger',
+};
+
 const sizeClasses = { sm: 'h-8 pointer-coarse:h-10', md: 'h-10 pointer-coarse:h-12' } as const;
 
 const baseClasses =
-  `w-full min-w-0 appearance-none truncate pl-3 pr-9 rounded-md border bg-surface-raised text-sm pointer-coarse:text-base disabled:bg-surface-sunken disabled:text-fg-disabled disabled:cursor-not-allowed disabled:hover:border-stroke-input ${fieldTransition}`;
+  `w-full min-w-0 appearance-none truncate pl-3 pr-9 rounded-md border text-sm pointer-coarse:text-base disabled:bg-surface-sunken disabled:text-fg-disabled disabled:cursor-not-allowed disabled:hover:border-stroke-input ${fieldTransition}`;
 
 export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
   (
@@ -84,6 +99,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
       requiredText,
       optionalText,
       selectSize = 'md',
+      tone,
       autoFocus,
       searchable = false,
       noResultsText = 'No results',
@@ -135,9 +151,10 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
     const classes = [
       baseClasses,
       sizeClasses[selectSize],
-      error ? `border-stroke-danger ${fieldFocusError}` : `border-stroke-input ${fieldHover} ${fieldFocus}`,
+      error ? `border-stroke-danger ${fieldFocusError}` : `${tone ? '' : 'border-stroke-input'} ${fieldHover} ${fieldFocus}`,
+      tone ? toneClasses[tone] : 'bg-surface-raised',
       // Only a bare placeholder reads as "nothing chosen yet"; an emptyLabel is a real answer.
-      !emptyLabel && placeholder && (value ?? '') === '' ? 'text-fg-subtle' : 'text-fg',
+      tone ? '' : !emptyLabel && placeholder && (value ?? '') === '' ? 'text-fg-subtle' : 'text-fg',
       className,
     ]
       .filter(Boolean)

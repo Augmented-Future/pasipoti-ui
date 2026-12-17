@@ -19,3 +19,6 @@ export type {
   FieldMessageProps,
   FieldMarkProps,
 } from '../components/FormField';
+
+export { VisibilityPanel } from '../components/VisibilityPanel';
+export type { VisibilityPanelProps, Visibility } from '../components/VisibilityPanel';

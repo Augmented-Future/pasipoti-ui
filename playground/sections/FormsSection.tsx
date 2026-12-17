@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Select as KitSelect } from '../../src/components/Select';
 import { Input, Select } from '../../src/index';
-import { Textarea, Checkbox, Radio, RadioGroup, Switch, FormField } from '../../src/groups/forms';
+import { Textarea, Checkbox, Radio, RadioGroup, Switch, FormField, VisibilityPanel } from '../../src/groups/forms';
 
 const opts = [
   { value: 'rw', label: 'Rwanda' },
@@ -22,6 +22,8 @@ export default function FormsSection() {
   const [country, setCountry] = useState('rw');
   const [plan, setPlan] = useState('free');
   const [on, setOn] = useState(true);
+  const [vis, setVis] = useState<'public' | 'private'>('public');
+  const [visLong, setVisLong] = useState<'public' | 'private'>('private');
   return (
     <section className="flex flex-col gap-8 max-w-3xl">
       <h2 className="text-xl font-semibold text-fg">Forms</h2>
@@ -66,6 +68,32 @@ export default function FormsSection() {
         <Checkbox label="I accept the terms" error="You must accept to continue" />
         <Checkbox label="Disabled" disabled />
         <Checkbox label="Disabled checked" disabled defaultChecked />
+      </Block>
+
+      <Block title="VisibilityPanel: public / private, slow save, failing save, long text">
+        <VisibilityPanel
+          value={vis}
+          onChange={async (n) => { await new Promise((r) => setTimeout(r, 900)); setVis(n); }}
+          publicHint="Anyone can find your class and open its published courses."
+          privateHint="Not listed. Only people you allow can open it."
+          privateExtra={<p className="text-sm text-fg-subtle">The allow-list goes here.</p>}
+        />
+        <VisibilityPanel
+          value="public"
+          onChange={() => Promise.reject(new Error('We could not save that. Check your connection and try again.'))}
+          publicHint="Anyone can find it."
+          privateHint="Only people you allow."
+          title="Failing save"
+        />
+        <VisibilityPanel
+          value={visLong}
+          onChange={(n) => setVisLong(n)}
+          title="Ni nde ushobora kubona iki cyiciro cy'amasomo mu rurimi rurerure cyane"
+          publicLabel="Rusange kuri bose"
+          privateLabel="Bwite, gusa abo wemereye"
+          publicHint="Umunyeshuri wese ashobora kukibona no gufungura amasomo yasohotse yose yo muri iki cyiciro."
+          privateHint="Ntikigaragara ahantu na hamwe. Gusa abantu wemereye ni bo bashobora kugifungura, hakoreshejwe umurongo cyangwa kode."
+        />
       </Block>
 
       <Block title="RadioGroup: vertical, horizontal, required, optional, error, disabled">

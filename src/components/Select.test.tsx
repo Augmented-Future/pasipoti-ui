@@ -75,3 +75,16 @@ describe('Select', () => {
     expect(sel.className).toContain('pointer-coarse:h-12');
   });
 });
+
+describe('Select tone', () => {
+  it('colours the closed field for a state, and leaves an ordinary field alone', () => {
+    const opts = [{ value: 'a', label: 'Draft' }, { value: 'b', label: 'Published' }];
+    const { rerender } = render(<Select options={opts} value="b" aria-label="State" tone="success" />);
+    const el = screen.getByRole('combobox', { name: 'State' });
+    expect(el.className).toContain('bg-surface-success-subtle');
+    expect(el.className).toContain('text-fg-success');
+    expect(el.className).not.toContain('bg-surface-raised');
+    rerender(<Select options={opts} value="b" aria-label="State" />);
+    expect(screen.getByRole('combobox', { name: 'State' }).className).toContain('bg-surface-raised');
+  });
+});
