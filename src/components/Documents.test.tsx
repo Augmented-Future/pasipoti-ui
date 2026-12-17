@@ -6,6 +6,7 @@ import { ThumbnailCard } from './ThumbnailCard';
 import { TemplateTile, BlankMark } from './TemplateTile';
 import { CommandPalette } from './CommandPalette';
 import { Ruler } from './Ruler';
+import { GridPicker } from './GridPicker';
 import { flattenMenuEntries, groupIntoSubmenus } from './menuGroups';
 import type { MenuEntry } from './Menu';
 
@@ -87,7 +88,8 @@ describe('CommandPalette', () => {
     fireEvent.change(box, { target: { value: 'word' } });
     expect(screen.getAllByRole('button', { name: /word count/i })).toHaveLength(2);
     expect(screen.queryByText('File › Print')).toBeNull();
-    fireEvent.keyDown(box, { key: 'Enter' });
+    // fireEvent returns false when the key press was cancelled: Enter must not also reach the page behind the dialog.
+    expect(fireEvent.keyDown(box, { key: 'Enter' })).toBe(false);
     expect(onClose).toHaveBeenCalled();
     expect(items[1].onSelect).not.toHaveBeenCalled();
     await act(async () => {
@@ -189,5 +191,64 @@ describe("Ruler", () => {
     const labels = Array.from(container.querySelectorAll("span.text-fg-subtle")).map((n) => n.textContent);
     expect(labels).toContain("1");
     expect(labels).toContain("6");
+  });
+});
+
+describe("GridPicker", () => {
+  it("lights up rows x columns under the pointer and picks on click", () => {
+    const onPick = vi.fn();
+    const { container } = render(<GridPicker onPick={onPick} />);
+    const cell = container.querySelector("[data-cell=\"4x6\"]")!;
+    fireEvent.pointerEnter(cell);
+    expect(screen.getByText("4 × 6")).toBeInTheDocument();
+    fireEvent.click(cell);
+    expect(onPick).toHaveBeenCalledWith(4, 6);
+  });
+
+  it("works from the keyboard: arrows move, Enter picks, and it stays inside the grid", () => {
+    const onPick = vi.fn();
+    render(<GridPicker rows={5} cols={5} onPick={onPick} />);
+    const grid = screen.getByRole("group", { name: "Choose a size" });
+    fireEvent.keyDown(grid, { key: "ArrowDown" });
+    fireEvent.keyDown(grid, { key: "ArrowRight" });
+    fireEvent.keyDown(grid, { key: "ArrowRight" });
+    fireEvent.keyDown(grid, { key: "ArrowRight", });
+    fireEvent.keyDown(grid, { key: "ArrowRight" });
+    fireEvent.keyDown(grid, { key: "ArrowRight" });
+    expect(screen.getByText("2 × 5")).toBeInTheDocument();
+    fireEvent.keyDown(grid, { key: "Enter" });
+    expect(onPick).toHaveBeenCalledWith(2, 5);
+  });
+});
+
+describe('Ruler indent marker', () => {
+  it('shows a left-indent slider only when given an indent, and moves it one step per key', () => {
+    const onIndentChange = vi.fn();
+    const onIndentCommit = vi.fn();
+    const { rerender } = render(<Ruler length={210} start={25} end={25} />);
+    expect(screen.queryByRole('slider', { name: 'Left indent' })).toBeNull();
+    rerender(<Ruler length={210} start={25} end={25} indent={10} indentStep={10} onIndentChange={onIndentChange} onIndentCommit={onIndentCommit} />);
+    const marker = screen.getByRole('slider', { name: 'Left indent' });
+    expect(marker).toHaveAttribute('aria-valuetext', '1 cm');
+    fireEvent.keyDown(marker, { key: 'ArrowRight' });
+    expect(onIndentCommit).toHaveBeenLastCalledWith(20);
+    fireEvent.keyDown(marker, { key: 'ArrowLeft' });
+    expect(onIndentCommit).toHaveBeenLastCalledWith(0);
+  });
+
+  it('never goes below zero or past the text area, and is inert for a viewer', () => {
+    const onIndentCommit = vi.fn();
+    const { rerender } = render(<Ruler length={100} start={20} end={20} minText={30} indent={0} indentStep={10} onIndentCommit={onIndentCommit} />);
+    const marker = screen.getByRole('slider', { name: 'Left indent' });
+    fireEvent.keyDown(marker, { key: 'ArrowLeft' });
+    expect(onIndentCommit).toHaveBeenLastCalledWith(0);
+    rerender(<Ruler length={100} start={20} end={20} minText={30} indent={30} indentStep={10} onIndentCommit={onIndentCommit} />);
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'Left indent' }), { key: 'ArrowRight' });
+    // text area is 60 mm wide minus the 30 mm minimum = 30 mm of room
+    expect(onIndentCommit).toHaveBeenLastCalledWith(30);
+    onIndentCommit.mockClear();
+    rerender(<Ruler length={100} start={20} end={20} indent={10} indentStep={10} disabled onIndentCommit={onIndentCommit} />);
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'Left indent' }), { key: 'ArrowRight' });
+    expect(onIndentCommit).not.toHaveBeenCalled();
   });
 });

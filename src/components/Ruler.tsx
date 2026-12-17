@@ -21,6 +21,18 @@ export interface RulerProps extends RulerMargins {
   disabled?: boolean;
   /** Narrowest the text area may get, in mm. Default 30. */
   minText?: number;
+  /**
+   * Left indent of the current paragraph, in mm from the left margin. Give it (with `indentStep`) to show an indent marker
+   * under the ruler; leave it out for a ruler with margins only.
+   */
+  indent?: number;
+  /** The indent moves in whole steps of this many mm (the editor stores indent as a level, not a length). */
+  indentStep?: number;
+  /** Fires while the marker is dragged or a key is pressed, with the snapped indent in mm. */
+  onIndentChange?: (mm: number) => void;
+  /** Fires once on release or key press: the moment to apply it. */
+  onIndentCommit?: (mm: number) => void;
+  indentLabel?: string;
   startLabel?: string;
   endLabel?: string;
   className?: string;
@@ -48,12 +60,18 @@ export const Ruler: React.FC<RulerProps> = ({
   onCommit,
   disabled = false,
   minText = 30,
+  indent,
+  indentStep = 10,
+  onIndentChange,
+  onIndentCommit,
+  indentLabel = 'Left indent',
   startLabel = 'Left margin',
   endLabel = 'Right margin',
   className = '',
 }) => {
   const box = useRef<HTMLDivElement>(null);
-  const [drag, setDrag] = useState<'start' | 'end' | null>(null);
+  const [drag, setDrag] = useState<'start' | 'end' | 'indent' | null>(null);
+  const lastIndent = useRef(0);
 
   const unitMm = unit === 'in' ? 25.4 : 10;
   const pct = (mm: number) => `${(mm / length) * 100}%`;
@@ -71,6 +89,25 @@ export const Ruler: React.FC<RulerProps> = ({
   const last = useRef<RulerMargins>({ start, end });
   last.current = drag ? last.current : { start, end };
 
+  const maxIndent = Math.max(0, length - start - end - minText);
+  const snapIndent = (mm: number) => Math.min(Math.floor(maxIndent / indentStep) * indentStep, Math.max(0, Math.round(mm / indentStep) * indentStep));
+  const downIndent = (e: React.PointerEvent) => {
+    if (disabled) return;
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    lastIndent.current = indent ?? 0;
+    setDrag('indent');
+  };
+  const keyIndent = (e: React.KeyboardEvent) => {
+    if (disabled) return;
+    const dir = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
+    if (!dir) return;
+    e.preventDefault();
+    const next = snapIndent((indent ?? 0) + dir * indentStep);
+    onIndentChange?.(next);
+    onIndentCommit?.(next);
+  };
+
   const down = (which: 'start' | 'end') => (e: React.PointerEvent) => {
     if (disabled) return;
     e.preventDefault();
@@ -80,14 +117,22 @@ export const Ruler: React.FC<RulerProps> = ({
   };
   const move = (e: React.PointerEvent) => {
     if (!drag) return;
+    if (drag === 'indent') {
+      const mm = snapIndent(mmAt(e.clientX) - start);
+      lastIndent.current = mm;
+      onIndentChange?.(mm);
+      return;
+    }
     const next = clamp(drag, mmAt(e.clientX), last.current);
     last.current = next;
     onChange?.(next);
   };
   const up = () => {
     if (!drag) return;
+    const was = drag;
     setDrag(null);
-    onCommit?.(last.current);
+    if (was === 'indent') onIndentCommit?.(lastIndent.current);
+    else onCommit?.(last.current);
   };
   const key = (which: 'start' | 'end') => (e: React.KeyboardEvent) => {
     if (disabled) return;
@@ -177,6 +222,31 @@ export const Ruler: React.FC<RulerProps> = ({
       </div>
       {handle('start')}
       {handle('end')}
+      {indent !== undefined && (
+        <div
+          role="slider"
+          aria-label={indentLabel}
+          aria-orientation="horizontal"
+          aria-valuemin={0}
+          aria-valuemax={Math.round(maxIndent)}
+          aria-valuenow={Math.round(indent)}
+          aria-valuetext={format(indent, unit)}
+          aria-disabled={disabled || undefined}
+          tabIndex={disabled ? -1 : 0}
+          onPointerDown={downIndent}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={up}
+          onKeyDown={keyIndent}
+          title={`${indentLabel}: ${format(indent, unit)}`}
+          className={`absolute bottom-0 h-3 w-3 -translate-x-1/2 touch-none select-none ${disabled ? 'cursor-default' : 'cursor-ew-resize'} ${focusRing}`}
+          style={{ left: pct(start + indent) }}
+        >
+          <span
+            className={`absolute left-1/2 bottom-0 -translate-x-1/2 border-x-[5px] border-t-[8px] border-x-transparent ${disabled ? 'border-t-fg-subtle' : 'border-t-action-primary'}`}
+          />
+        </div>
+      )}
     </div>
   );
 };

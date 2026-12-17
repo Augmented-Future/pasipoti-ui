@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ListRow as KitListRow, List as KitList } from '../../src/components/ListRow';
 import { Accordion, Button, FilterBar, FocusPanel, List, ListRow, ProgressBar, Section, StatCard, Avatar } from '../../src/index';
-import { BlankMark, CommandPalette, PagePreview, Ruler, TemplateTile, ThumbnailCard } from '../../src/groups/documents';
+import { BlankMark, CommandPalette, GridPicker, PagePreview, Ruler, TemplateTile, ThumbnailCard } from '../../src/groups/documents';
 import { CheckCircle2, AlertTriangle, Wallet } from '../../src/icons/icons';
 
 export default function PatternsSection() {
@@ -94,6 +94,7 @@ function DocumentsPatternsDemo() {
         <ThumbnailCard preview={<PagePreview title="Term 1 parent letter" />} title="Term 1 parent letter" meta="Opened 17 Dec 2026" onOpen={() => {}} />
         <ThumbnailCard preview={<PagePreview kind="sheet" />} title="Fees tracker, with a very long name that must be cut with an ellipsis" meta="Opened 16 Dec 2026" onOpen={() => {}} />
       </div>
+      <div className="mb-6"><GridPicker onPick={() => {}} /></div>
       <div className="max-w-xl mb-6"><Ruler length={210} start={m.start} end={m.end} onChange={setM} /></div>
       <Button variant="secondary" onClick={() => setOpen(true)}>Search the menus</Button>
       <CommandPalette

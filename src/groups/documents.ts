@@ -11,3 +11,5 @@ export { groupIntoSubmenus, flattenMenuEntries } from '../components/menuGroups'
 export type { MenuGroupRule } from '../components/menuGroups';
 export { Ruler } from '../components/Ruler';
 export type { RulerProps, RulerMargins, RulerUnit } from '../components/Ruler';
+export { GridPicker } from '../components/GridPicker';
+export type { GridPickerProps } from '../components/GridPicker';

@@ -67,7 +67,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         placeholder={placeholder}
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && shown[0]) run(shown[0]);
+          if (e.key === 'Enter' && shown[0]) {
+            // The dialog closes and hands focus back to the page on this very key press; without this the same Enter would then
+            // be typed into the page as a new line.
+            e.preventDefault();
+            run(shown[0]);
+          }
         }}
       />
       <ul className="mt-3 max-h-72 overflow-y-auto">
