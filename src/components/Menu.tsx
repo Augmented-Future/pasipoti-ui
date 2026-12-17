@@ -427,6 +427,8 @@ export function DropdownMenu({
     onKeyDown: (e) => {
       if (e.key === 'ArrowDown') { e.preventDefault(); show('first'); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); show('last'); }
+      // After a mouse click the trigger can keep focus; Escape must still close the menu it opened.
+      else if (e.key === 'Escape' && open) { e.preventDefault(); close(true); }
     },
   };
 

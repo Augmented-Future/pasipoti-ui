@@ -262,3 +262,16 @@ describe('Menu and SegmentedControl craft', () => {
     expect(screen.getByRole('radiogroup').className).toContain('max-w-full');
   });
 });
+
+
+describe("DropdownMenu Escape from the trigger", () => {
+  it("closes an open menu when Escape is pressed while the trigger still has focus (as after a mouse click)", () => {
+    render(<DropdownMenu aria-label="More" entries={[{ id: "a", label: "Alpha", onSelect: () => {} }]} trigger={({ open: _o, ...api }) => <button {...api}>Open</button>} />);
+    const trigger = screen.getByRole("button", { name: "Open" });
+    fireEvent.click(trigger);
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: "Escape" });
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+});
