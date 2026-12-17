@@ -32,6 +32,14 @@ export interface RulerProps extends RulerMargins {
   onIndentChange?: (mm: number) => void;
   /** Fires once on release or key press: the moment to apply it. */
   onIndentCommit?: (mm: number) => void;
+  /**
+   * First-line indent of the current paragraph, in mm RELATIVE to the left indent (negative = hanging). Give it (with `indent`) to show the
+   * second, upper marker Google Docs has. Moves in the same `indentStep`.
+   */
+  firstLine?: number;
+  onFirstLineChange?: (mm: number) => void;
+  onFirstLineCommit?: (mm: number) => void;
+  firstLineLabel?: string;
   indentLabel?: string;
   startLabel?: string;
   endLabel?: string;
@@ -64,14 +72,19 @@ export const Ruler: React.FC<RulerProps> = ({
   indentStep = 10,
   onIndentChange,
   onIndentCommit,
+  firstLine,
+  onFirstLineChange,
+  onFirstLineCommit,
+  firstLineLabel = 'First line indent',
   indentLabel = 'Left indent',
   startLabel = 'Left margin',
   endLabel = 'Right margin',
   className = '',
 }) => {
   const box = useRef<HTMLDivElement>(null);
-  const [drag, setDrag] = useState<'start' | 'end' | 'indent' | null>(null);
+  const [drag, setDrag] = useState<'start' | 'end' | 'indent' | 'firstLine' | null>(null);
   const lastIndent = useRef(0);
+  const lastFirst = useRef(0);
 
   const unitMm = unit === 'in' ? 25.4 : 10;
   const pct = (mm: number) => `${(mm / length) * 100}%`;
@@ -108,6 +121,30 @@ export const Ruler: React.FC<RulerProps> = ({
     onIndentCommit?.(next);
   };
 
+  // First line: relative to the left indent, from a hanging indent (its first line at the margin) up to the right limit.
+  const snapFirst = (mm: number) => {
+    const base = indent ?? 0;
+    const lo = Math.ceil(-base / indentStep) * indentStep;
+    const hi = Math.floor((maxIndent - base) / indentStep) * indentStep;
+    return Math.min(hi, Math.max(lo, Math.round(mm / indentStep) * indentStep));
+  };
+  const downFirst = (e: React.PointerEvent) => {
+    if (disabled) return;
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    lastFirst.current = firstLine ?? 0;
+    setDrag('firstLine');
+  };
+  const keyFirst = (e: React.KeyboardEvent) => {
+    if (disabled) return;
+    const dir = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
+    if (!dir) return;
+    e.preventDefault();
+    const next = snapFirst((firstLine ?? 0) + dir * indentStep);
+    onFirstLineChange?.(next);
+    onFirstLineCommit?.(next);
+  };
+
   const down = (which: 'start' | 'end') => (e: React.PointerEvent) => {
     if (disabled) return;
     e.preventDefault();
@@ -117,6 +154,12 @@ export const Ruler: React.FC<RulerProps> = ({
   };
   const move = (e: React.PointerEvent) => {
     if (!drag) return;
+    if (drag === 'firstLine') {
+      const mm = snapFirst(mmAt(e.clientX) - start - (indent ?? 0));
+      lastFirst.current = mm;
+      onFirstLineChange?.(mm);
+      return;
+    }
     if (drag === 'indent') {
       const mm = snapIndent(mmAt(e.clientX) - start);
       lastIndent.current = mm;
@@ -131,7 +174,8 @@ export const Ruler: React.FC<RulerProps> = ({
     if (!drag) return;
     const was = drag;
     setDrag(null);
-    if (was === 'indent') onIndentCommit?.(lastIndent.current);
+    if (was === 'firstLine') onFirstLineCommit?.(lastFirst.current);
+    else if (was === 'indent') onIndentCommit?.(lastIndent.current);
     else onCommit?.(last.current);
   };
   const key = (which: 'start' | 'end') => (e: React.KeyboardEvent) => {
@@ -244,6 +288,31 @@ export const Ruler: React.FC<RulerProps> = ({
         >
           <span
             className={`absolute left-1/2 bottom-0 -translate-x-1/2 border-x-[5px] border-t-[8px] border-x-transparent ${disabled ? 'border-t-fg-subtle' : 'border-t-action-primary'}`}
+          />
+        </div>
+      )}
+      {indent !== undefined && firstLine !== undefined && (
+        <div
+          role="slider"
+          aria-label={firstLineLabel}
+          aria-orientation="horizontal"
+          aria-valuemin={Math.round(-indent)}
+          aria-valuemax={Math.round(maxIndent - indent)}
+          aria-valuenow={Math.round(firstLine)}
+          aria-valuetext={format(firstLine, unit)}
+          aria-disabled={disabled || undefined}
+          tabIndex={disabled ? -1 : 0}
+          onPointerDown={downFirst}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={up}
+          onKeyDown={keyFirst}
+          title={`${firstLineLabel}: ${format(firstLine, unit)}`}
+          className={`absolute top-0 h-3 w-3 -translate-x-1/2 touch-none select-none ${disabled ? 'cursor-default' : 'cursor-ew-resize'} ${focusRing}`}
+          style={{ left: pct(start + indent + firstLine) }}
+        >
+          <span
+            className={`absolute left-1/2 top-0 -translate-x-1/2 border-x-[5px] border-t-[6px] border-x-transparent ${disabled ? 'border-t-fg-subtle' : 'border-t-action-primary'}`}
           />
         </div>
       )}

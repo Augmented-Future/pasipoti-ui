@@ -186,6 +186,23 @@ describe("Ruler", () => {
     expect(onCommit).not.toHaveBeenCalled();
   });
 
+  it("shows a first-line marker that moves in steps from a hanging indent to the right limit", () => {
+    const onCommit = vi.fn();
+    render(<Ruler length={210} start={20} end={20} indent={10} indentStep={10} firstLine={0} onFirstLineCommit={onCommit} />);
+    const first = screen.getByRole("slider", { name: "First line indent" });
+    fireEvent.keyDown(first, { key: "ArrowRight" });
+    expect(onCommit).toHaveBeenLastCalledWith(10);
+    fireEvent.keyDown(first, { key: "ArrowLeft" });
+    fireEvent.keyDown(first, { key: "ArrowLeft" });
+    // never left of the margin: indent 10 allows at most -10 (a hanging indent)
+    expect(onCommit).toHaveBeenLastCalledWith(-10);
+  });
+
+  it("has no first-line marker unless asked for one", () => {
+    render(<Ruler length={210} start={20} end={20} indent={0} />);
+    expect(screen.queryByRole("slider", { name: "First line indent" })).toBeNull();
+  });
+
   it("counts inches from the left margin", () => {
     const { container } = render(<Ruler length={216} start={25.4} end={25.4} unit="in" />);
     const labels = Array.from(container.querySelectorAll("span.text-fg-subtle")).map((n) => n.textContent);
