@@ -198,6 +198,30 @@ describe("Ruler", () => {
     expect(onCommit).toHaveBeenLastCalledWith(-10);
   });
 
+  it("shows tab stops, removes one on Delete or double-click, and moves one with the arrow keys", () => {
+    const onChange = vi.fn();
+    render(<Ruler length={210} start={20} end={20} tabStops={[30, 60]} onTabStopsChange={onChange} />);
+    const first = screen.getByRole("slider", { name: "Tab stop 1" });
+    expect(first).toHaveAttribute("aria-valuetext", "3 cm");
+    fireEvent.keyDown(first, { key: "ArrowRight" });
+    expect(onChange).toHaveBeenLastCalledWith([31, 60]);
+    fireEvent.keyDown(first, { key: "Delete" });
+    expect(onChange).toHaveBeenLastCalledWith([60]);
+    fireEvent.doubleClick(screen.getByRole("slider", { name: "Tab stop 2" }));
+    expect(onChange).toHaveBeenLastCalledWith([30]);
+  });
+
+  it("adds a tab stop when the lower half of the ruler is clicked, but not the upper half", () => {
+    const onChange = vi.fn();
+    const { container } = render(<Ruler length={200} start={20} end={20} tabStops={[]} onTabStopsChange={onChange} />);
+    const group = container.querySelector("[role=group]") as HTMLElement;
+    group.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 24, right: 200, bottom: 24, x: 0, y: 0, toJSON() {} }) as DOMRect;
+    fireEvent.click(group, { clientX: 70, clientY: 4 });
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.click(group, { clientX: 70, clientY: 20 });
+    expect(onChange).toHaveBeenLastCalledWith([50]);
+  });
+
   it("has no first-line marker unless asked for one", () => {
     render(<Ruler length={210} start={20} end={20} indent={0} />);
     expect(screen.queryByRole("slider", { name: "First line indent" })).toBeNull();

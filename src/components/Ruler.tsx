@@ -40,6 +40,13 @@ export interface RulerProps extends RulerMargins {
   onFirstLineChange?: (mm: number) => void;
   onFirstLineCommit?: (mm: number) => void;
   firstLineLabel?: string;
+  /**
+   * Tab stops of the current paragraph, in mm from the left margin. Give it (with `onTabStopsChange`) and the ruler lets people click its lower
+   * half to add a stop, drag a stop to move it, and double-click or press Delete on one to remove it.
+   */
+  tabStops?: number[];
+  onTabStopsChange?: (next: number[]) => void;
+  tabStopLabel?: string;
   indentLabel?: string;
   startLabel?: string;
   endLabel?: string;
@@ -76,6 +83,9 @@ export const Ruler: React.FC<RulerProps> = ({
   onFirstLineChange,
   onFirstLineCommit,
   firstLineLabel = 'First line indent',
+  tabStops,
+  onTabStopsChange,
+  tabStopLabel = 'Tab stop',
   indentLabel = 'Left indent',
   startLabel = 'Left margin',
   endLabel = 'Right margin',
@@ -145,6 +155,21 @@ export const Ruler: React.FC<RulerProps> = ({
     onFirstLineCommit?.(next);
   };
 
+  // Tab stops: snapped to 1 mm, kept inside the text area, sorted and without duplicates.
+  const textWidth = length - start - end;
+  const normTabs = (list: number[]) => Array.from(new Set(list.map((v) => Math.round(Math.min(textWidth, Math.max(1, v)))))).sort((a, b) => a - b);
+  const [tabDrag, setTabDrag] = useState<number | null>(null);
+  const tabsRef = useRef<number[]>([]);
+  tabsRef.current = tabStops ?? [];
+  const addTab = (e: React.MouseEvent) => {
+    if (disabled || !onTabStopsChange || !tabStops) return;
+    if ((e.target as HTMLElement).closest('[role="slider"]')) return;
+    const r = box.current!.getBoundingClientRect();
+    // Only the lower half of the ruler adds a stop; the upper half belongs to the indent markers.
+    if (e.clientY < r.top + r.height / 2) return;
+    onTabStopsChange(normTabs([...tabStops, mmAt(e.clientX) - start]));
+  };
+
   const down = (which: 'start' | 'end') => (e: React.PointerEvent) => {
     if (disabled) return;
     e.preventDefault();
@@ -154,6 +179,7 @@ export const Ruler: React.FC<RulerProps> = ({
   };
   const move = (e: React.PointerEvent) => {
     if (!drag) return;
+    if (tabDrag !== null) return;
     if (drag === 'firstLine') {
       const mm = snapFirst(mmAt(e.clientX) - start - (indent ?? 0));
       lastFirst.current = mm;
@@ -239,6 +265,7 @@ export const Ruler: React.FC<RulerProps> = ({
       ref={box}
       role="group"
       aria-label="Page ruler"
+      onClick={addTab}
       className={`relative h-6 w-full overflow-hidden rounded-sm border border-stroke bg-surface-raised ${className}`.trim()}
     >
       <div className="absolute inset-y-0 left-0 bg-surface-neutral" style={{ width: pct(start) }} aria-hidden="true" />
@@ -316,6 +343,60 @@ export const Ruler: React.FC<RulerProps> = ({
           />
         </div>
       )}
+      {tabStops?.map((t, i) => (
+        <div
+          key={`${t}-${i}`}
+          role="slider"
+          aria-label={`${tabStopLabel} ${i + 1}`}
+          aria-orientation="horizontal"
+          aria-valuemin={1}
+          aria-valuemax={Math.round(textWidth)}
+          aria-valuenow={Math.round(t)}
+          aria-valuetext={format(t, unit)}
+          aria-disabled={disabled || undefined}
+          tabIndex={disabled ? -1 : 0}
+          title={`${tabStopLabel}: ${format(t, unit)} (double-click to remove)`}
+          onPointerDown={(e) => {
+            if (disabled) return;
+            e.preventDefault();
+            e.stopPropagation();
+            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+            setTabDrag(i);
+          }}
+          onPointerMove={(e) => {
+            if (tabDrag !== i || !onTabStopsChange) return;
+            const next = [...tabsRef.current];
+            next[i] = Math.round(Math.min(textWidth, Math.max(1, mmAt(e.clientX) - start)));
+            onTabStopsChange(next);
+          }}
+          onPointerUp={() => {
+            if (tabDrag === i) {
+              setTabDrag(null);
+              onTabStopsChange?.(normTabs(tabsRef.current));
+            }
+          }}
+          onDoubleClick={() => !disabled && onTabStopsChange?.(tabsRef.current.filter((_, j) => j !== i))}
+          onKeyDown={(e) => {
+            if (disabled || !onTabStopsChange) return;
+            if (e.key === 'Delete' || e.key === 'Backspace') {
+              e.preventDefault();
+              onTabStopsChange(tabsRef.current.filter((_, j) => j !== i));
+            }
+            const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+            if (dir) {
+              e.preventDefault();
+              const next = [...tabsRef.current];
+              next[i] = Math.min(textWidth, Math.max(1, next[i] + dir * (e.shiftKey ? 5 : 1)));
+              onTabStopsChange(normTabs(next));
+            }
+          }}
+          className={`absolute bottom-0 h-3 w-3 -translate-x-1/2 touch-none select-none ${disabled ? 'cursor-default' : 'cursor-ew-resize'} ${focusRing}`}
+          style={{ left: pct(start + t) }}
+        >
+          <span className={`absolute bottom-0.5 left-1/2 h-2 w-[2px] -translate-x-1/2 ${disabled ? 'bg-fg-subtle' : 'bg-action-primary'}`} />
+          <span className={`absolute bottom-0.5 left-1/2 h-[2px] w-[6px] ${disabled ? 'bg-fg-subtle' : 'bg-action-primary'}`} />
+        </div>
+      ))}
     </div>
   );
 };
