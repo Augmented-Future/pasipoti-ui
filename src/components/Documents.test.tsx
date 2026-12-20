@@ -211,6 +211,22 @@ describe("Ruler", () => {
     expect(onChange).toHaveBeenLastCalledWith([30]);
   });
 
+  it("sets a tab stop's type with the keys L, C, R, D and steps it on a click", () => {
+    const onKind = vi.fn();
+    render(<Ruler length={210} start={20} end={20} tabStops={[30]} tabStopKinds={{ "30": "right" }} onTabStopsChange={() => undefined} onTabStopKindChange={onKind} />);
+    const stop = screen.getAllByRole("slider").find((el) => el.getAttribute("aria-valuenow") === "30")!;
+    expect(stop.getAttribute("aria-valuetext")).toMatch(/right/);
+    fireEvent.keyDown(stop, { key: "d" });
+    expect(onKind).toHaveBeenLastCalledWith(30, "decimal");
+    fireEvent.keyDown(stop, { key: "C" });
+    expect(onKind).toHaveBeenLastCalledWith(30, "center");
+    (stop as HTMLElement).setPointerCapture = () => undefined;
+    fireEvent.pointerDown(stop, { pointerId: 1 });
+    fireEvent.pointerUp(stop, { pointerId: 1 });
+    // a click steps right -> decimal
+    expect(onKind).toHaveBeenLastCalledWith(30, "decimal");
+  });
+
   it("adds a tab stop when the lower half of the ruler is clicked, but not the upper half", () => {
     const onChange = vi.fn();
     const { container } = render(<Ruler length={200} start={20} end={20} tabStops={[]} onTabStopsChange={onChange} />);

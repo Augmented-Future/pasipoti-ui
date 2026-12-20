@@ -46,6 +46,12 @@ export interface RulerProps extends RulerMargins {
    */
   tabStops?: number[];
   onTabStopsChange?: (next: number[]) => void;
+  /**
+   * Type of each stop, keyed by its whole-mm position (a stop not listed is a left stop). Give it with `onTabStopKindChange` and a click on
+   * a stop (without dragging) cycles left, centre, right, decimal; the keys L, C, R and D set one directly.
+   */
+  tabStopKinds?: Record<string, 'left' | 'center' | 'right' | 'decimal'>;
+  onTabStopKindChange?: (mm: number, kind: 'left' | 'center' | 'right' | 'decimal') => void;
   tabStopLabel?: string;
   indentLabel?: string;
   startLabel?: string;
@@ -85,6 +91,8 @@ export const Ruler: React.FC<RulerProps> = ({
   firstLineLabel = 'First line indent',
   tabStops,
   onTabStopsChange,
+  tabStopKinds,
+  onTabStopKindChange,
   tabStopLabel = 'Tab stop',
   indentLabel = 'Left indent',
   startLabel = 'Left margin',
@@ -160,6 +168,7 @@ export const Ruler: React.FC<RulerProps> = ({
   const normTabs = (list: number[]) => Array.from(new Set(list.map((v) => Math.round(Math.min(textWidth, Math.max(1, v)))))).sort((a, b) => a - b);
   const [tabDrag, setTabDrag] = useState<number | null>(null);
   const tabsRef = useRef<number[]>([]);
+  const tabDownAt = useRef<number | null>(null);
   tabsRef.current = tabStops ?? [];
   const addTab = (e: React.MouseEvent) => {
     if (disabled || !onTabStopsChange || !tabStops) return;
@@ -352,15 +361,16 @@ export const Ruler: React.FC<RulerProps> = ({
           aria-valuemin={1}
           aria-valuemax={Math.round(textWidth)}
           aria-valuenow={Math.round(t)}
-          aria-valuetext={format(t, unit)}
+          aria-valuetext={tabStopKinds?.[String(Math.round(t))] ? `${format(t, unit)}, ${tabStopKinds[String(Math.round(t))]}` : format(t, unit)}
           aria-disabled={disabled || undefined}
           tabIndex={disabled ? -1 : 0}
-          title={`${tabStopLabel}: ${format(t, unit)} (double-click to remove)`}
+          title={`${tabStopLabel}: ${format(t, unit)} (${tabStopKinds?.[String(Math.round(t))] ?? 'left'}; click to change type, double-click to remove)`}
           onPointerDown={(e) => {
             if (disabled) return;
             e.preventDefault();
             e.stopPropagation();
             (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+            tabDownAt.current = tabsRef.current[i];
             setTabDrag(i);
           }}
           onPointerMove={(e) => {
@@ -373,11 +383,23 @@ export const Ruler: React.FC<RulerProps> = ({
             if (tabDrag === i) {
               setTabDrag(null);
               onTabStopsChange?.(normTabs(tabsRef.current));
+              // Released where it was pressed: a click, which steps the stop's type.
+              if (tabDownAt.current === tabsRef.current[i] && onTabStopKindChange) {
+                const order = ['left', 'center', 'right', 'decimal'] as const;
+                const now = tabStopKinds?.[String(Math.round(t))] ?? 'left';
+                onTabStopKindChange(Math.round(t), order[(order.indexOf(now) + 1) % order.length]);
+              }
             }
           }}
           onDoubleClick={() => !disabled && onTabStopsChange?.(tabsRef.current.filter((_, j) => j !== i))}
           onKeyDown={(e) => {
             if (disabled || !onTabStopsChange) return;
+            const typed = ({ l: 'left', c: 'center', r: 'right', d: 'decimal' } as const)[e.key.toLowerCase() as 'l'];
+            if (typed && onTabStopKindChange && !e.ctrlKey && !e.metaKey && !e.altKey) {
+              e.preventDefault();
+              onTabStopKindChange(Math.round(t), typed);
+              return;
+            }
             if (e.key === 'Delete' || e.key === 'Backspace') {
               e.preventDefault();
               onTabStopsChange(tabsRef.current.filter((_, j) => j !== i));
@@ -393,8 +415,20 @@ export const Ruler: React.FC<RulerProps> = ({
           className={`absolute bottom-0 h-3 w-3 -translate-x-1/2 touch-none select-none ${disabled ? 'cursor-default' : 'cursor-ew-resize'} ${focusRing}`}
           style={{ left: pct(start + t) }}
         >
-          <span className={`absolute bottom-0.5 left-1/2 h-2 w-[2px] -translate-x-1/2 ${disabled ? 'bg-fg-subtle' : 'bg-action-primary'}`} />
-          <span className={`absolute bottom-0.5 left-1/2 h-[2px] w-[6px] ${disabled ? 'bg-fg-subtle' : 'bg-action-primary'}`} />
+          {(() => {
+            const kind = tabStopKinds?.[String(Math.round(t))] ?? 'left';
+            const c = disabled ? 'bg-fg-subtle' : 'bg-action-primary';
+            return (
+              <>
+                <span className={`absolute bottom-0.5 left-1/2 h-2 w-[2px] -translate-x-1/2 ${c}`} />
+                {/* the foot of the L points right for a left stop, left for a right stop, both ways for centre and decimal */}
+                {kind === 'left' && <span className={`absolute bottom-0.5 left-1/2 h-[2px] w-[6px] ${c}`} />}
+                {kind === 'right' && <span className={`absolute bottom-0.5 right-1/2 h-[2px] w-[6px] ${c}`} />}
+                {(kind === 'center' || kind === 'decimal') && <span className={`absolute bottom-0.5 left-1/2 h-[2px] w-[10px] -translate-x-1/2 ${c}`} />}
+                {kind === 'decimal' && <span className={`absolute bottom-[7px] left-1/2 ml-[3px] h-[2px] w-[2px] ${c}`} />}
+              </>
+            );
+          })()}
         </div>
       ))}
     </div>
