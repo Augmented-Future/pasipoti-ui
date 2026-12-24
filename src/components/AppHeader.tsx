@@ -447,6 +447,10 @@ function MobileSheet({
   );
 }
 
+/*
+ * Desktop parts are hidden with `max-*:hidden`, never `hidden md:block`: browser extensions inject their
+ * own `.hidden { display: none !important }`, which removed the logo and menu for a real creator.
+ */
 export function AppHeader({
   product,
   productName,
@@ -534,7 +538,7 @@ export function AppHeader({
   const home = logo ?? (
     <a href={homeHref} aria-label={homeLabel} className={`flex items-center shrink-0 rounded-md ${focusRing}`}>
       <PasipotiLogo product={product} name={productName} iconOnly decorative height={26} className="sm:hidden" />
-      <PasipotiLogo product={product} name={productName} decorative height={24} className="hidden sm:block" />
+      <PasipotiLogo product={product} name={productName} decorative height={24} className="max-sm:hidden" />
     </a>
   );
 
@@ -561,7 +565,7 @@ export function AppHeader({
       {home}
 
       {nav.length > 0 ? (
-        <nav aria-label={navLabel} className="relative hidden md:block flex-1 min-w-0">
+        <nav aria-label={navLabel} className="relative max-md:hidden flex-1 min-w-0">
           <div ref={wrapRef} className="flex items-center gap-1 min-w-0">
             {shown.map((entry, i) =>
               isAppHeaderGroup(entry) ? (
@@ -596,7 +600,7 @@ export function AppHeader({
         <div className="flex-1" />
       )}
       {partnerNav.length > 0 && (
-        <nav aria-label={partnerNavLabel} data-app-header-partner="" className="hidden shrink-0 items-center gap-1 border-l border-stroke pl-2 md:flex">
+        <nav aria-label={partnerNavLabel} data-app-header-partner="" className="flex shrink-0 items-center gap-1 border-l border-stroke pl-2 max-md:hidden">
           {partnerNav.map((entry, i) =>
             isAppHeaderGroup(entry) ? (
               <Dropdown key={`${entry.label}-${i}`} label={entry.label} icon={entry.icon} active={entryActive(entry, pathname)} dot={groupDot(entry)}>
@@ -609,7 +613,7 @@ export function AppHeader({
           )}
         </nav>
       )}
-      {navExtra && <div className="hidden shrink-0 items-center md:flex" data-app-header-nav-extra="">{navExtra}</div>}
+      {navExtra && <div className="flex shrink-0 items-center max-md:hidden" data-app-header-nav-extra="">{navExtra}</div>}
       {nav.length > 0 && <div className="flex-1 md:hidden" />}
 
       {center && (
@@ -627,7 +631,7 @@ export function AppHeader({
           className={
             centerOpen
               ? 'absolute inset-x-0 top-full z-30 border-b border-stroke bg-surface-raised p-3 shadow-raised md:static md:z-auto md:flex md:w-full md:max-w-md md:shrink md:min-w-48 md:justify-center md:border-0 md:bg-transparent md:p-0 md:shadow-none'
-              : 'hidden md:flex w-full max-w-md shrink min-w-48 justify-center'
+              : 'flex max-md:hidden w-full max-w-md shrink min-w-48 justify-center'
           }
         >
           <div className="w-full min-w-0">{center}</div>
