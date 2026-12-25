@@ -652,7 +652,8 @@ export function AppHeader({
 
       <div className="flex items-center gap-0.5 sm:gap-1 ml-auto shrink-0" data-app-header-right="">
         {actions}
-        {orgSwitcher}
+        {/* Very narrow phones: the organisation shows as its initial, or the account menu falls off the screen. */}
+        {orgSwitcher && <span className="contents max-[420px]:[&_.pdsos-name]:hidden">{orgSwitcher}</span>}
         {productSwitcher}
         {userMenu}
       </div>

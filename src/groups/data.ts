@@ -21,3 +21,5 @@ export { AVATAR_TONES, avatarToneIndex } from '../components/Avatar';
 export { errorStateDefaults } from '../components/ErrorState';
 export type { SpinnerTone } from '../components/Spinner';
 export type { TableBreakpoint } from '../components/Table';
+export { MessageHeader } from '../components/MessageHeader';
+export type { MessageHeaderProps } from '../components/MessageHeader';
