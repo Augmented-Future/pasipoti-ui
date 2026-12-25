@@ -184,7 +184,7 @@ export function ChipInput({
     const q = typed.toLowerCase();
     items = items.filter((s) => s.label.toLowerCase().includes(q) || s.value.toLowerCase().includes(q));
   }
-  const showEmpty = hasSuggest && !loading && items.length === 0 && !!typed && !!onInputChange;
+  const showEmpty = !!emptyText && hasSuggest && !loading && items.length === 0 && !!typed && !!onInputChange;
   const popupOpen = open && !disabled && hasSuggest && !!typed && (items.length > 0 || !!loading || showEmpty);
 
   const reached = max !== undefined && value.length >= max;

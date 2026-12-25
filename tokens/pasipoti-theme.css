@@ -56,6 +56,9 @@
   --text-h4--font-weight:         var(--pds-type-heading-weight);
   --text-body:                    var(--pds-type-body-size);
   --text-body--line-height:       var(--pds-type-body-leading);
+  /* 14px floor: Tailwind's own text-xs is 12px. */
+  --text-xs:                      var(--pds-type-caption-size);
+  --text-xs--line-height:         var(--pds-type-caption-leading);
   --text-small:                   var(--pds-type-small-size);
   --text-small--line-height:      var(--pds-type-small-leading);
   --text-caption:                 var(--pds-type-caption-size);

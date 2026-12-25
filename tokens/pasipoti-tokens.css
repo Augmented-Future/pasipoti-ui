@@ -381,7 +381,7 @@
   --pds-type-body-weight:      400;
   --pds-type-small-size:       0.875rem;   /* 14 */
   --pds-type-small-leading:    1.65;       /* 23px */
-  --pds-type-caption-size:     0.75rem;    /* 12 */
+  --pds-type-caption-size:     0.875rem;   /* 14: nothing people read is smaller */
   --pds-type-caption-leading:  1.45;       /* 17px */
   --pds-type-caption-weight:   500;
   --pds-type-button-size:      0.875rem;   /* 14 */

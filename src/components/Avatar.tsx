@@ -48,10 +48,11 @@ const sizeClasses: Record<AvatarSize, string> = {
 };
 
 export function initialsOf(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
+  // "Jean (Pasipoti)" is JP, not "J(": each word counts from its first letter or digit.
+  const parts = name.split(/\s+/).map((p) => p.match(/[\p{L}\p{N}]/u)?.[0] ?? '').filter(Boolean);
   if (parts.length === 0) return '?';
-  const first = parts[0][0];
-  const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
+  const first = parts[0];
+  const last = parts.length > 1 ? parts[parts.length - 1] : '';
   return (first + last).toUpperCase();
 }
 
