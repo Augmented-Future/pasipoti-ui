@@ -6,7 +6,24 @@ import { ListboxPopup, nextEnabled, optionId } from './Combobox';
 import type { ComboboxOption, ListboxItem } from './Combobox';
 import { FieldLabel, FieldMessage, fieldWrapperClasses } from './FormField';
 
+/** What a custom token (`renderToken`) gets to work with. */
+export interface ChipTokenApi {
+  value: string;
+  invalid: boolean;
+  /** The message from `validate`, when it gave one. */
+  error?: string;
+  disabled: boolean;
+  /** Removes this value and puts the cursor back in the text box. */
+  remove: () => void;
+  /** Turns this value into a text box so it can be fixed. */
+  edit: () => void;
+}
+
 export interface ChipInputProps {
+  /** Draws each value yourself (a person, a file) instead of the default chip. Keep it focusable. */
+  renderToken?: (api: ChipTokenApi) => React.ReactNode;
+  /** `plain`: no box of its own, for a field that sits in a ruled row (an email's To line). */
+  variant?: 'field' | 'plain';
   value: string[];
   onChange: (next: string[]) => void;
   /**
@@ -95,6 +112,8 @@ export function ChipInput({
   emptyText = 'No results',
   removeLabel,
   renderChip,
+  renderToken,
+  variant = 'field',
   label,
   error,
   hint,
@@ -250,7 +269,11 @@ export function ChipInput({
   const fieldClasses = [
     fieldBase,
     inputSize === 'sm' ? 'min-h-8 py-0.5 pointer-coarse:min-h-10' : 'min-h-10 py-1 pointer-coarse:min-h-12 pointer-coarse:py-1.5',
-    error ? `border-stroke-danger ${focusWithinError}` : `border-stroke-input ${focusWithin}`,
+    variant === 'plain'
+      ? 'border-transparent !px-0'
+      : error
+        ? `border-stroke-danger ${focusWithinError}`
+        : `border-stroke-input ${focusWithin}`,
     disabled ? 'bg-surface-sunken cursor-not-allowed' : 'cursor-text',
     className,
   ]
@@ -312,6 +335,23 @@ export function ChipInput({
             }
             const result = validate ? validate(v) : true;
             const invalid = result === false || typeof result === 'string';
+            if (renderToken) {
+              return (
+                <React.Fragment key={v}>
+                  {renderToken({
+                    value: v,
+                    invalid,
+                    error: typeof result === 'string' ? result : undefined,
+                    disabled: !!disabled,
+                    remove: () => {
+                      onChange(value.filter((x) => x !== v));
+                      inputRef.current?.focus();
+                    },
+                    edit: () => startEdit(v),
+                  })}
+                </React.Fragment>
+              );
+            }
             return (
               <Chip
                 key={v}

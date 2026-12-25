@@ -16,3 +16,6 @@ export type {
   FileUploadMessages,
   FileRejection,
 } from '../components/FileUpload';
+export { PeopleInput, parsePerson, formatPerson, isOutside } from '../components/PeopleInput';
+export type { PeopleInputProps, Person, PeopleMoveTarget } from '../components/PeopleInput';
+export type { ChipTokenApi } from '../components/ChipInput';
