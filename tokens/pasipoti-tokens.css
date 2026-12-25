@@ -120,7 +120,7 @@
   --pds-text:           var(--pal-slate-900);   /* primary body text */
   --pds-text-subtle:    var(--pal-slate-600);   /* secondary, descriptions */
   --pds-text-subtlest:  var(--pal-slate-550);   /* placeholders, hints, captions */
-  --pds-text-disabled:  var(--pal-slate-400);
+  --pds-text-disabled:  var(--pal-slate-500);  /* still readable: 4:1 and up */
   --pds-text-inverse:   var(--pal-slate-0);     /* text on dark/brand bg */
   --pds-text-brand:     var(--pal-navy-700);    /* brand-coloured text, links */
   --pds-text-danger:    var(--pal-red-700);
