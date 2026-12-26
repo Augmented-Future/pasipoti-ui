@@ -96,6 +96,8 @@ export interface AppHeaderProps {
   moreLabel?: string;
   menuLabel?: string;
   closeLabel?: string;
+  /** The first thing Tab reaches: jumps past the header to the page's <main>. */
+  skipLabel?: string;
   /** Current location path, used for active states. Defaults to window.location.pathname. */
   pathname?: string;
   /** The app's own link component; receives `to`. Default is a plain anchor with `href`. */
@@ -461,6 +463,7 @@ export function AppHeader({
   moreLabel = 'More',
   menuLabel = 'Menu',
   closeLabel = 'Close menu',
+  skipLabel = 'Skip to content',
   pathname: pathnameProp,
   linkAs,
   leading,
@@ -546,6 +549,20 @@ export function AppHeader({
     <header
       className={`${sticky ? 'sticky top-0 z-40' : 'relative'} h-16 shrink-0 flex items-center gap-1.5 sm:gap-3 px-2 sm:px-4 border-b border-stroke bg-surface-raised font-sans ${className}`}
     >
+      <a
+        href="#main"
+        onClick={(e) => {
+          const main = document.querySelector('main');
+          if (!main) return;
+          e.preventDefault();
+          main.setAttribute('tabindex', '-1');
+          main.focus();
+        }}
+        className={`sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-surface-overlay focus:px-4 focus:py-3 focus:text-small focus:text-fg focus:shadow-overlay ${focusRing}`}
+      >
+        {skipLabel}
+      </a>
+
       {leading && <div className="flex shrink-0 items-center gap-1" data-app-header-leading="">{leading}</div>}
 
       {nav.length > 0 && (

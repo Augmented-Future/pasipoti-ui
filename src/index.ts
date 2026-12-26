@@ -1,6 +1,8 @@
 export { Button } from './components/Button';
 export type { ButtonProps } from './components/Button';
 
+export { ErrorBoundary } from './components/ErrorBoundary';
+export type { ErrorBoundaryProps } from './components/ErrorBoundary';
 export { Card } from './components/Card';
 export type { CardProps } from './components/Card';
 

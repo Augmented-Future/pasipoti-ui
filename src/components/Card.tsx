@@ -6,7 +6,7 @@ type CardPadding = 'none' | 'sm' | 'md' | 'lg';
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   padding?: CardPadding;
-  /** Lifts and outlines on hover. With `onClick` the card also becomes a keyboard button. */
+  /** Lifts and outlines on hover. */
   hoverable?: boolean;
   /** Visible selected state: navy border and an inset marker, not colour alone. */
   selected?: boolean;
@@ -37,7 +37,8 @@ export const Card: React.FC<CardProps> = ({
   onKeyDown,
   ...props
 }) => {
-  const interactive = hoverable && !!onClick;
+  // Anything clickable must work from the keyboard too.
+  const interactive = !!onClick;
   const classes = [
     baseClasses,
     paddingClasses[padding],
