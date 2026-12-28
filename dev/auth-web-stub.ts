@@ -16,7 +16,8 @@ export const DEV_USER = {
   roles: ['admin', 'user', 'owner', 'teacher', 'student', 'parent', 'creator'],
   raw: { sub: 'dev-user-0001', email: 'dev@pasipoti.local', devNoAuth: true } as Record<string, unknown>,
 };
-export const DEV_TOKEN = 'dev-no-auth-token';
+/** Unsigned, but shaped like the real thing: apps read the person's id and email from the token. */
+export const DEV_TOKEN = `dev.${btoa(JSON.stringify({ ...DEV_USER.raw, given_name: 'Dev', family_name: 'User' }))}.dev`;
 export const RETURN_TO_KEY = 'ls_auth_return_to';
 export const SESSION_KEY = 'ls_auth_session';
 export const ACCOUNTS_KEY = 'ls_auth_accounts';
