@@ -1,0 +1,24 @@
+name: CI
+
+# FE-009: the shared kit is type-checked, linted and tested before anyone installs it.
+on:
+  pull_request:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Code Quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: '22' }
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Lint (shared rules)
+        run: npx --yes oxlint@1.14.0 --react-plugin -A all -D react/rules-of-hooks -D react/jsx-no-duplicate-props -D react/jsx-no-target-blank -D no-debugger -D no-dupe-keys -D no-dupe-else-if -D no-unsafe-negation -D use-isnan -D valid-typeof -D no-self-assign -D no-const-assign -D for-direction -D no-unsafe-finally src
+      - run: npm test
