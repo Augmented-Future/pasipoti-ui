@@ -300,6 +300,19 @@ export const Ruler: React.FC<RulerProps> = ({
           ),
         )}
       </div>
+      {/* A click on the ruler adds a tab stop; this does it from the keyboard (FE-021). Its arrows then move it. */}
+      {onTabStopsChange && tabStops && !disabled && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onTabStopsChange(normTabs([...tabStops, (length - start - end) / 2]));
+          }}
+          className={`sr-only focus:not-sr-only focus:absolute focus:left-1 focus:top-0 focus:z-10 focus:rounded-sm focus:bg-surface-raised focus:px-2 focus:text-caption focus:text-fg ${focusRing}`}
+        >
+          Add tab stop
+        </button>
+      )}
       {handle('start')}
       {handle('end')}
       {indent !== undefined && (
