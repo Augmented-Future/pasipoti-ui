@@ -67,3 +67,15 @@ When an app migrates, it creates as little as possible.
 - Header icon buttons (menu, close) are 44px below `md` and on coarse pointers, 40px with a mouse. The account switcher, product switcher and WhatsApp triggers do the same in their own packages. Anything an app puts in `AppHeader` `actions` (for example a notification bell) is the app's own button: give it `h-11 w-11 md:h-10 md:w-10 pointer-coarse:h-11 pointer-coarse:w-11` (hit area only, the icon stays the same size).
 - `Badge` is 12px by default (the hint token is unchanged). Use `size="md"` where the badge is a status a person must read on a phone: 14px below `md`, 12px from tablet up.
 - `SuccessState` takes `stampBrand` for the stamp's upper arc (default "Pasipoti"). `Stamp` is exported from `@pasipoti/ui`.
+
+## Pricing pages (owner, 29 December 2026)
+
+Every product shows its paid plans with `PlanShowcase`, `PlanSteps` and `PlanCompare`. No local pricing layout. See the Plans page of the playground.
+
+- **One plan stands out.** Pass `recommended` and a `reason`. Let the person say what they need (`SegmentedControl`) and recommend for that. Never "most popular" without figures that prove it.
+- **Say what changes, not only what is in it:** "15 practice sets a day", `instead: 'Free has 3'`.
+- **The button says what happens:** "Try Plus free for 7 days", not "Choose".
+- **Price in full,** with the currency and the period, and in a size people know (`priceNote`: a day, or for each person). Round up, never down.
+- **Free days step by step** with `PlanSteps`, only when each step is really true.
+- **The full table is folded** in `PlanCompare`.
+- Names, prices and limits come from the product's own price list, never from page text. A child never sees a price.
