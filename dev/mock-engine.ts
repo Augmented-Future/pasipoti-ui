@@ -116,6 +116,8 @@ export function installAxios(axios: any) {
     const full = new URL(u, location.href);
     if (config.params) for (const [k, v] of Object.entries(config.params)) if (v != null) full.searchParams.set(k, String(v));
     if (!shouldMock(full.href)) return typeof real === 'function' ? real(config) : axios.getAdapter(real)(config);
+    // Without internet there is no answer at all, so that the offline states can be looked at.
+    if (!navigator.onLine && axios.AxiosError) throw new axios.AxiosError('Network Error', 'ERR_NETWORK', config, {});
     const r = await reply(config.method || 'get', full.href, config.data);
     const response = { data: r.body, status: r.status, statusText: 'OK', headers: { 'content-type': 'application/json' }, config, request: {} };
     // axios rejects these itself with a real server; an adapter has to do it
@@ -129,6 +131,7 @@ export function installFetch() {
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
     if (!shouldMock(url)) return real(input as any, init);
+    if (!navigator.onLine) throw new TypeError('Failed to fetch');
     const method = init?.method || (typeof input === 'object' && 'method' in input ? (input as Request).method : 'GET');
     const r = await reply(method, url, init?.body);
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { 'content-type': 'application/json' } });
