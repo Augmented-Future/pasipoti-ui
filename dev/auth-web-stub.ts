@@ -5,6 +5,10 @@
  * Stateless on purpose: no hooks, so it works whichever React instance resolves it.
  */
 import { createElement as h, Fragment, type ReactNode } from 'react';
+// The "Still there?" window is the real one, so that it can be looked at inside an app with that app's own words.
+import { IdlePrompt, type IdlePromptOptions } from '../../learnershood-auth/packages/auth-web/src/IdlePrompt';
+
+export { useInUse, inUseFor } from '../../learnershood-auth/packages/auth-web/src/idle';
 
 export const DEV_USER = {
   id: 'dev-user-0001',
@@ -46,7 +50,8 @@ const authValue = {
 };
 const frag = (children?: ReactNode) => h(Fragment, null, children);
 
-export const AuthProvider = (p: { children?: ReactNode }) => frag(p.children);
+export const AuthProvider = (p: { children?: ReactNode; idlePrompt?: boolean | IdlePromptOptions }) =>
+  h(Fragment, null, p.children, p.idlePrompt ? h(IdlePrompt, { ...(p.idlePrompt === true ? {} : p.idlePrompt), onContinue: () => undefined }) : null);
 export const useAuth = () => authValue;
 export const RequireAuth = (p: { children?: ReactNode }) => frag(p.children);
 export const AuthCallback = () => frag(null);
@@ -131,9 +136,6 @@ export const sendTwoFactorLoginChallenge = async () => ({ status: 'not_applicabl
 export const verifyTwoFactorLoginChallenge = async () => ({ verified: true });
 export const requestWhatsappPhoneVerification = async () => ({ status: 'sent' });
 export const confirmWhatsappPhoneVerification = async () => ({ verified: true });
-// The "Still there?" window is not in the preview; screens only tell it that they are in use.
-export const useInUse = noop;
-export const inUseFor = noop;
 
 export type AuthUser = typeof DEV_USER;
 export type TwoFactorChannel = 'whatsapp' | 'email' | 'totp' | 'sms';
