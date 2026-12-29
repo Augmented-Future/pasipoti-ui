@@ -92,7 +92,7 @@ export const Tabs: React.FC<TabsProps> = ({
               role="tab"
               id={`${baseId}-tab-${item.value}`}
               aria-selected={selected}
-              aria-controls={`${baseId}-panel-${item.value}`}
+              aria-controls={selected && item.content !== undefined ? `${baseId}-panel-${item.value}` : undefined}
               tabIndex={selected ? 0 : -1}
               disabled={item.disabled}
               onClick={() => select(item.value)}

@@ -100,6 +100,8 @@ describe('Tabs', () => {
     const b = screen.getByRole('tab', { name: 'B' });
     expect(a).toHaveAttribute('aria-selected', 'true');
     expect(a).toHaveAttribute('tabindex', '0');
+    expect(document.getElementById(a.getAttribute('aria-controls')!)).toHaveTextContent('panel a');
+    expect(b).not.toHaveAttribute('aria-controls');
     expect(b).toHaveAttribute('tabindex', '-1');
     fireEvent.keyDown(a, { key: 'ArrowRight' });
     expect(b).toHaveAttribute('aria-selected', 'true');
