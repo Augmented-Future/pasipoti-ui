@@ -9,7 +9,7 @@ const modules = import.meta.glob('./sections/*Section.tsx') as Record<
   string,
   () => Promise<{ default: React.ComponentType }>
 >;
-const ORDER = ['Signature', 'Core', 'Forms', 'Inputs', 'Pickers', 'Menus', 'Overlays', 'Data', 'Icons'];
+const ORDER = ['Signature', 'Plans', 'Core', 'Forms', 'Inputs', 'Pickers', 'Menus', 'Overlays', 'Data', 'Icons'];
 
 const entries = Object.keys(modules)
   .map((path) => ({ name: path.match(/\/(\w+)Section\.tsx$/)![1], load: modules[path] }))

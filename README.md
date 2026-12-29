@@ -35,7 +35,7 @@ Primitives: Button, Input, Textarea, Select, Checkbox, Radio / RadioGroup, Switc
 
 Overlays and feedback: Modal, Drawer, Popover, Tooltip, ConfirmDialog, ToastProvider / useToast, Alert, EmptyState, ErrorState.
 
-Navigation and layout: AppHeader, TopNav, Tabs, Breadcrumbs, PageHeader, Pagination, Card.
+Navigation and layout: AppHeader, TopNav, Tabs, Breadcrumbs, PageHeader, Pagination, Card, PlanShowcase / PlanSteps / PlanCompare (the one way every product shows its paid plans; see the Plans page of the playground).
 
 Documents: PagePreview, ThumbnailCard (recent-documents card), TemplateTile / BlankMark ("start a new" row), CommandPalette ("search the menus"), Ruler (page ruler with draggable margins), GridPicker (hover "how big a table" grid), groupIntoSubmenus and flattenMenuEntries (turn a long menu into Google-style submenus, and a menu tree into palette items).
 

@@ -73,3 +73,6 @@ export * from './groups/signature';
 export * from './groups/backlog';
 export * from './groups/documents';
 export * from './icons';
+
+export { PlanShowcase, PlanSteps, PlanCompare } from './components/Plans';
+export type { PlanShowcaseProps, PlanOffer, PlanGain, PlanStep, PlanCompareProps, PlanCompareRow } from './components/Plans';
