@@ -131,6 +131,9 @@ export const sendTwoFactorLoginChallenge = async () => ({ status: 'not_applicabl
 export const verifyTwoFactorLoginChallenge = async () => ({ verified: true });
 export const requestWhatsappPhoneVerification = async () => ({ status: 'sent' });
 export const confirmWhatsappPhoneVerification = async () => ({ verified: true });
+// The "Still there?" window is not in the preview; screens only tell it that they are in use.
+export const useInUse = noop;
+export const inUseFor = noop;
 
 export type AuthUser = typeof DEV_USER;
 export type TwoFactorChannel = 'whatsapp' | 'email' | 'totp' | 'sms';
