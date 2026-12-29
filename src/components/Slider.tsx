@@ -22,7 +22,7 @@ export interface SliderProps extends Omit<React.InputHTMLAttributes<HTMLInputEle
 /*
  * Slider: a labelled native range (so keyboard, touch and screen readers work for free) with the
  * Pasipoti look: a clearly visible track and a big thumb (24px, 32px on touch) that rings in the
- * brand focus style. The current value is always shown in words/numbers, never left to the thumb position.
+ * brand focus style. On touch the whole 44px high strip can be pressed. The current value is always shown in words/numbers, never left to the thumb position.
  */
 export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
   (
@@ -56,7 +56,7 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
             </output>
           )}
         </div>
-        <div className="relative flex h-8 items-center pointer-coarse:h-10">
+        <div className="relative flex h-8 items-center pointer-coarse:h-11">
           {/* the visible track + filled part sit behind the transparent native track */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-2 rounded-pill bg-fg-subtle/20" />
           <div aria-hidden="true" className={`pointer-events-none absolute left-0 h-2 rounded-pill ${disabled ? 'bg-fg-disabled' : 'bg-action-primary'}`} style={{ width: `${pct}%` }} />
@@ -77,7 +77,7 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
               if (value === undefined) setInner(v);
               onValueChange?.(v);
             }}
-            className={`relative z-10 h-8 w-full cursor-pointer appearance-none bg-transparent disabled:cursor-not-allowed rounded-pill ${track} ${thumb} ${fieldFocus.replace('focus:border-stroke-focused ', '')} ${className}`}
+            className={`relative z-10 h-8 pointer-coarse:h-11 w-full cursor-pointer appearance-none bg-transparent disabled:cursor-not-allowed rounded-pill ${track} ${thumb} ${fieldFocus.replace('focus:border-stroke-focused ', '')} ${className}`}
             {...props}
           />
         </div>
