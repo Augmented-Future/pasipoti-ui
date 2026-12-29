@@ -94,6 +94,19 @@ export function answer(method: string, rawUrl: string, body: unknown): { status:
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+// To look at the other states of a page, set one of these in the browser and reload; each is a pattern for the path:
+// localStorage.devMockSlow = 'engagement/friends' (never answers), localStorage.devMockFail = 'engagement/friends' (answers 500).
+const flagged = (key: string, path: string) => {
+  const pattern = localStorage.getItem(key);
+  return Boolean(pattern && new RegExp(pattern).test(path));
+};
+const reply = async (method: string, url: string, body: unknown): Promise<{ status: number; body: any }> => {
+  const path = new URL(url, location.href).pathname;
+  await (flagged('devMockSlow', path) ? new Promise(() => {}) : sleep(LATENCY));
+  if (flagged('devMockFail', path)) return { status: 500, body: { status: 'error', message: 'Internal server error' } };
+  return answer(method, url, body);
+};
+
 /** axios adapter: set as axios.defaults.adapter before any instance is created. */
 export function installAxios(axios: any) {
   const real = axios.defaults.adapter;
@@ -103,9 +116,11 @@ export function installAxios(axios: any) {
     const full = new URL(u, location.href);
     if (config.params) for (const [k, v] of Object.entries(config.params)) if (v != null) full.searchParams.set(k, String(v));
     if (!shouldMock(full.href)) return typeof real === 'function' ? real(config) : axios.getAdapter(real)(config);
-    await sleep(LATENCY);
-    const r = answer(config.method || 'get', full.href, config.data);
-    return { data: r.body, status: r.status, statusText: 'OK', headers: { 'content-type': 'application/json' }, config, request: {} };
+    const r = await reply(config.method || 'get', full.href, config.data);
+    const response = { data: r.body, status: r.status, statusText: 'OK', headers: { 'content-type': 'application/json' }, config, request: {} };
+    // axios rejects these itself with a real server; an adapter has to do it
+    if (r.status >= 400 && axios.AxiosError) throw new axios.AxiosError(`Request failed with status code ${r.status}`, 'ERR_BAD_RESPONSE', config, {}, response);
+    return response;
   };
 }
 
@@ -114,9 +129,8 @@ export function installFetch() {
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
     if (!shouldMock(url)) return real(input as any, init);
-    await sleep(LATENCY);
     const method = init?.method || (typeof input === 'object' && 'method' in input ? (input as Request).method : 'GET');
-    const r = answer(method, url, init?.body as any);
+    const r = await reply(method, url, init?.body);
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { 'content-type': 'application/json' } });
   };
 }

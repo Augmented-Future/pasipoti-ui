@@ -71,7 +71,7 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
       : 'translate-x-0.5';
 
     return (
-      <div className={`flex min-w-0 items-start gap-3 min-h-11 pointer-coarse:min-h-12 ${className}`.trim()}>
+      <div className={`flex ${label || description ? 'min-w-0' : 'shrink-0'} items-start gap-3 min-h-11 pointer-coarse:min-h-12 ${className}`.trim()}>
         <button
           ref={ref}
           id={switchId}
