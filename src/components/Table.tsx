@@ -318,7 +318,7 @@ export function Table<T>({
                     className={`${rowH} border-b border-stroke last:border-b-0 ${transition} ${
                       selected ? `bg-surface-selected-subtle hover:bg-action-primary-subtle-hover ${selectedMarker}` : 'hover:bg-surface-neutral'
                     } ${onRowClick ? `cursor-pointer ${focusRing}` : ''} ${
-                      cards ? 'max-sm:block max-sm:h-auto max-sm:px-4 max-sm:py-3' : ''
+                      cards ? 'max-sm:block max-sm:h-auto max-sm:pointer-coarse:h-auto max-sm:px-4 max-sm:py-3' : ''
                     }`}
                   >
                     {selectable && (
@@ -412,7 +412,7 @@ export function Table<T>({
           </tbody>
           {footer && !loading && rows.length > 0 && (
             <tfoot className={cards ? 'max-sm:block' : undefined} {...(cards ? { role: 'rowgroup' } : {})}>
-              <tr className={`border-t-2 border-stroke bg-surface-sunken font-semibold text-fg tabular-nums ${density === 'sm' ? 'h-9 pointer-coarse:h-11' : 'h-12 pointer-coarse:h-14'} ${cards ? 'max-sm:block max-sm:h-auto max-sm:px-4 max-sm:py-3' : ''}`} {...(cards ? { role: 'row' } : {})}>
+              <tr className={`border-t-2 border-stroke bg-surface-sunken font-semibold text-fg tabular-nums ${density === 'sm' ? 'h-9 pointer-coarse:h-11' : 'h-12 pointer-coarse:h-14'} ${cards ? 'max-sm:block max-sm:h-auto max-sm:pointer-coarse:h-auto max-sm:px-4 max-sm:py-3' : ''}`} {...(cards ? { role: 'row' } : {})}>
                 {leadCols > 0 && <td colSpan={leadCols} className={cards ? 'max-sm:hidden' : undefined} {...(cards ? { role: 'cell' } : {})} />}
                 {columns.map((c, ci) => {
                   const label = labelOf(c);
