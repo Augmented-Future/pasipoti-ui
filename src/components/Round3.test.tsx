@@ -42,6 +42,11 @@ describe('ListRow', () => {
 });
 
 describe('StatCard', () => {
+  it('writes a small and a large amount in the same size', () => {
+    render(<><StatCard label="Paid" value="RWF 0" /><StatCard label="Earned" value="RWF 317,035" /></>);
+    expect(screen.getByText('RWF 0').className).toBe(screen.getByText('RWF 317,035').className);
+  });
+
   it('shows the figure in tabular figures and the change as words, not colour alone', () => {
     render(<StatCard label="Collected" value="RWF 1,200,000" delta={{ value: '12%', direction: 'up' }} />);
     expect(screen.getByText('RWF 1,200,000').className).toContain('tabular-nums');

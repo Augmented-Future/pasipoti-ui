@@ -16,7 +16,8 @@ export interface StatCardProps {
 export const StatCard: React.FC<StatCardProps> = ({ label, value, icon, delta, hint, className = '' }) => {
   const dir = delta?.direction ?? 'flat';
   // A long amount ("RWF 7,050,000") steps down a size instead of breaking in the middle of the number.
-  const long = typeof value === 'string' ? value.length > 9 : false;
+  // Every amount with a currency does, so that "RWF 0" is not larger than "RWF 317,035" next to it.
+  const long = typeof value === 'string' && (value.length > 9 || /^-?[A-Z]{3}\s/.test(value));
   const tone = dir === 'up' ? 'text-fg-success' : dir === 'down' ? 'text-fg-danger' : 'text-fg-subtle';
   return (
     <Card padding="md" className={className}>
